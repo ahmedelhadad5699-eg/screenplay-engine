@@ -559,6 +559,20 @@ export const CLASH_LINES = [
 ];
 
 export const EDGE_VOICES = { male: 'ar-EG-ShakirNeural', female: 'ar-EG-SalmaNeural' };
+// ===== Gemini TTS (الصوت الرسمي للمحرك) — بدل edge-tts خالص =====
+// الأصوات المتاحة من Gemini، مقسومة حسب الجنس عشان الأنثى تاخد صوت أنثى دايمًا.
+export const GEMINI_VOICES = {
+  male: ['Orus', 'Charon', 'Fenrir', 'Puck', 'Enceladus', 'Iapetus', 'Alnilam', 'Schedar', 'Achird', 'Rasalgethi'],
+  female: ['Kore', 'Leda', 'Aoede', 'Callirrhoe', 'Autonoe', 'Despina', 'Erinome', 'Achernar', 'Pulcherrima', 'Vindemiatrix', 'Sadachbia', 'Sulafat']
+};
+// الموديلات اللي بنجربها بالترتيب لو الأول مش متاح على مفتاحه.
+export const GEMINI_TTS_MODELS = [
+  'gemini-2.5-flash-preview-tts',
+  'gemini-3.5-flash-preview-tts',
+  'gemini-2.5-pro-preview-tts'
+];
+export const GEMINI_TTS_RATE = 24000; // PCM خام 16-bit مونو
+
 export const VOICE_CAST = {
   protagonist: { rate: '+0%', pitch: '+0Hz', feel: 'راجل في الأربعين، هادي وواضح' },
   antagonist: { rate: '-8%', pitch: '-25Hz', feel: 'صوت تقيل وبطيء، بيهدد من غير ما يعلى' },

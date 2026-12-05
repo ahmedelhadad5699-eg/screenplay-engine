@@ -1,6 +1,17 @@
 // بناء الأساس: العنوان، الفكرة، العالم، الشخصيات، جدول النقاط، لوك الأسلوب.
 import { makeRng, fill, hashStr } from './core.js';
-import { GENRES, genreOf, STYLE_PRESETS, BEATS, ARCHETYPES, NAMES_M, NAMES_F, SURNAMES, VOICE_PROFILES, EDGE_VOICES, VOICE_CAST, promptName } from './kb.js';
+import { GENRES, genreOf, STYLE_PRESETS, BEATS, ARCHETYPES, NAMES_M, NAMES_F, SURNAMES, VOICE_PROFILES, VOICE_CAST, GEMINI_VOICES, promptName } from './kb.js';
+
+// صوت ثابت لكل شخصية: نفس الشخصية تاخد نفس صوت Gemini كل مرة (مفيش انزلاق)،
+// والأنثى تاخد من قائمة الأصوات الأنثوية فقط.
+function pickGeminiVoice(roleId, female, i) {
+  const pool = female ? GEMINI_VOICES.female : GEMINI_VOICES.male;
+  const key = String(roleId) + '|' + String(i ?? 0);
+  let h = 0;
+  for (let k = 0; k < key.length; k++) h = (h * 31 + key.charCodeAt(k)) >>> 0;
+  return pool[h % pool.length];
+}
+
 
 const TITLE_PATTERNS = [
   'آخر {noun}', 'اللي فاضل من {noun}', '{noun} في الليل', 'ظل {noun}', 'بعد {noun}', '{noun} الأخير',
@@ -144,7 +155,7 @@ function buildCast(rng, G, heroName, opts) {
     const vprof = VOICE_CAST[roleId] || VOICE_CAST.protagonist;
     const voiceCast = {
       engine: 'edge',
-      voice: female ? EDGE_VOICES.female : EDGE_VOICES.male,
+      voice: pickGeminiVoice(roleId, female, i),
       gender: female ? 'female' : 'male',
       rate: vprof.rate,
       pitch: vprof.pitch,

@@ -52,6 +52,7 @@
   .hide{display:none}
   .hint{font-size:12px;color:var(--muted)}
   .err{color:var(--red);font-size:14px}
+.genrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -126,7 +127,7 @@
 
 <script type="module">
 import { run, stats } from './pipeline.js';
-import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, toProductionPackage, toFilmPackage, sceneVoice, qcToMarkdown } from './export.js';
+import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, toProductionPackage, toFilmPackage, sceneVoice, qcToMarkdown, genStill, stillSeed, STILL_DEFAULTS, geminiSpeak, pcmSeconds } from './export.js';
 import { runQC } from './qc.js';
 import { polishProject, styleMemory, keyStore } from './llm.js';
 import { buildSaga, canonToMarkdown, sagaStats } from './saga.js';
@@ -268,7 +269,11 @@ function viewScript() {
     <div class="note" style="margin-top:10px">هدف: ${esc(s.goal)} · عقبة: ${esc(s.obstacle)} · تحول: ${esc(s.turn)}</div>
     <div class="lbl">الصوت المتوقّت — ${v.lines.length} سطر · ${v.total_sec} ثانية:</div>
     <table><tr><th>المتكلم</th><th>السطر</th><th>يبدأ</th><th>المدة</th><th>ملف wav</th></tr>${rows}</table>
-    <button class="ghost" data-like="${s.n}" style="margin-top:8px">أعجبني — خزّنه للأفلام الجاية</button>
+    <div class="genrow">
+      <button class="ghost" data-voicen="${s.n}">ولّد صوت المشهد (Gemini)</button>
+      <button class="ghost" data-like="${s.n}">أعجبني — خزّنه للأفلام الجاية</button>
+    </div>
+    <div class="voiceslot" data-vslot="${s.n}"></div>
   </div>`;
   }).join('') + '</div>';
 }
@@ -281,6 +286,11 @@ function viewShots() {
       <div class="lbl">فريم أول (First Frame)</div><pre>${esc(sh.firstFrame.prompt)}</pre>
       <div class="lbl">فريم أخير (Last Frame)</div><pre>${esc(sh.lastFrame.prompt)}</pre>
       <div class="lbl">برومبت الفيديو (Seedance: أول/آخر فريم)</div><pre>${esc(sh.videoPrompt)}</pre>
+      <div class="genrow">
+        <button class="ghost" data-still="${esc(sh.id ?? sh.shot_id)}" data-which="first">ولّد الفريم الأول</button>
+        <button class="ghost" data-still="${esc(sh.id ?? sh.shot_id)}" data-which="last">ولّد الفريم الأخير</button>
+      </div>
+      <div class="stillslot"></div>
     </div>`).join('')}
   </div>`).join('') + '</div>';
 }
@@ -369,6 +379,61 @@ $('out').addEventListener('click', (e) => {
       like.textContent = '✓ اتسجل';
       refreshKeyState();
     }
+    return;
+  }
+  const vb = e.target.closest('button[data-voicen]');
+  if (vb && P) {
+    const n = Number(vb.dataset.voicen);
+    const sc = P.scenes.find((x) => x.n === n);
+    const slot = document.querySelector(`.voiceslot[data-vslot="${n}"]`);
+    const key = ks.get();
+    if (!sc || !slot) return;
+    if (!key) { slot.innerHTML = '<span class="err">حط مفتاح Google AI Studio في خانة المفتاح فوق الأول (مجاني).</span>'; return; }
+    vb.disabled = true;
+    (async () => {
+      const cast = P.cast || [];
+      const rows = [];
+      let t = 0;
+      for (const d of sc.dialogue) {
+        const c = cast.find((x) => x.name === d.char) || {};
+        const voiceName = (c.voiceCast && c.voiceCast.voice) || (c.gender === 'female' ? 'Kore' : 'Orus');
+        const style = (c.voiceCast && c.voiceCast.feel) ? c.voiceCast.feel + '.' : '';
+        slot.innerHTML = `<div class="hint">بيولّد ${esc(d.char)}… (${rows.length + 1}/${sc.dialogue.length})</div>`;
+        const out = await geminiSpeak([{ speaker: d.char, text: d.line, voiceName }], { key, style });
+        const url = URL.createObjectURL(out.wav);
+        rows.push({ speaker: d.char, voiceName, start: Math.round(t * 10) / 10, sec: out.seconds, url, model: out.model });
+        t += out.seconds;
+      }
+      sc.voiceMeasured = { total_sec: Math.round(t * 10) / 10, lines: rows.map((r) => ({ speaker: r.speaker, voice: r.voiceName, start_sec: r.start, duration_sec: r.sec })) };
+      slot.innerHTML = `<div class="lbl">صوت حقيقي من المحرك — ${rows.length} سطر · ${Math.round(t * 10) / 10} ثانية · ${esc(rows[0] ? rows[0].model : '')}</div>` +
+        '<table><tr><th>المتكلم</th><th>صوت Gemini</th><th>يبدأ</th><th>المدة</th><th>الملف</th></tr>' +
+        rows.map((r) => `<tr><td>${esc(r.speaker)}</td><td>${esc(r.voiceName)}</td><td>${r.start}s</td><td>${r.sec}s</td><td><a href="${r.url}" download="scene${n}-${esc(r.speaker)}.wav">wav</a></td></tr>`).join('') +
+        '</table>';
+      vb.disabled = false;
+    })().catch((err) => { slot.innerHTML = `<span class="err">${esc(err.message)}</span>`; vb.disabled = false; });
+    return;
+  }
+  const st = e.target.closest('button[data-still]');
+  if (st && P) {
+    const id = st.dataset.still, which = st.dataset.which || 'first';
+    const card = st.closest('.card');
+    const slot = card.querySelector('.stillslot');
+    const sh = P.scenes.flatMap((s) => s.shots).find((x) => String(x.id ?? x.shot_id) === String(id));
+    if (!sh) return;
+    const prompt = which === 'first' ? sh.firstFrame.prompt : sh.lastFrame.prompt;
+    const seed = stillSeed(id, which);
+    st.disabled = true;
+    slot.innerHTML = '<div class="hint">بيولّد الصورة… (٥–٢٠ ثانية)</div>';
+    genStill(prompt, { seed }).then((g) => {
+      slot.innerHTML = `<img src="${g.objectUrl}" alt="still ${esc(id)}" style="max-width:100%;border-radius:8px;margin-top:8px">
+        <div class="note">${g.bytes} بايت · ${esc(STILL_DEFAULTS.model)} · ${STILL_DEFAULTS.width}×${STILL_DEFAULTS.height} · seed ${seed}</div>
+        <a href="${g.objectUrl}" download="${esc(id)}-${which}.jpg" style="display:inline-block;margin-top:6px">نزّل الصورة</a>
+        <div class="lbl">البرومبت اللي اتولدت منه بالحرف (sheet-locked):</div><pre>${esc(prompt)}</pre>`;
+      st.disabled = false;
+    }).catch((err) => {
+      slot.innerHTML = `<span class="err">${esc(err.message)}</span>`;
+      st.disabled = false;
+    });
     return;
   }
   const b = e.target.closest('button[data-dl]');

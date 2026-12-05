@@ -357,3 +357,117 @@ export function toFilmPackage(project) {
   };
   return toProductionPackage({ canon, timeline: [], continuity: { status: 'pass', findings: [], dead: [] }, parts: [{ index: 1, label: 'فيلم واحد', status: 'closed', project }] });
 }
+
+// ===== توليد الصور: نفس المزوّد المجاني ونفس السيد اللي img_gen.py بيستخدمهم =====
+export const STILL_DEFAULTS = { width: 1280, height: 536, model: 'flux' };
+
+export function stillSeed(shotId, which) {
+  let h = 0x811c9dc5;
+  const s = String(shotId) + ':' + which;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h % 2000000000;
+}
+
+export function stillPromptUrl(prompt, opts = {}) {
+  const o = { ...STILL_DEFAULTS, ...opts };
+  const q = new URLSearchParams({
+    width: o.width, height: o.height, seed: o.seed ?? 0,
+    model: o.model, nologo: 'true', enhance: 'false'
+  });
+  return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?' + q.toString();
+}
+
+export async function genStill(prompt, opts = {}) {
+  const url = stillPromptUrl(prompt, opts);
+  const res = await fetch(url, { mode: 'cors' });
+  if (!res.ok) throw new Error('المزوّد رجّع ' + res.status);
+  const blob = await res.blob();
+  if (!blob.type.startsWith('image/')) throw new Error('الرد مش صورة (' + blob.type + ')');
+  return { url, objectUrl: URL.createObjectURL(blob), blob, bytes: blob.size,
+           meta: { provider: 'pollinations', model: (opts.model || STILL_DEFAULTS.model),
+                   seed: opts.seed ?? 0, width: opts.width || STILL_DEFAULTS.width,
+                   height: opts.height || STILL_DEFAULTS.height, bytes: blob.size } };
+}
+
+// ===== Gemini TTS: صوت المحرك الرسمي (بدل edge-tts) =====
+const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+export function geminiSpeechBody(lines, opts = {}) {
+  // lines: [{speaker, text, voiceName}] — متكلم واحد أو أكتر
+  const speakers = [...new Set(lines.map((l) => l.speaker))];
+  const style = opts.style ? opts.style + ' ' : '';
+  if (speakers.length === 1) {
+    const voice = lines[0].voiceName || 'Kore';
+    return {
+      contents: [{ parts: [{ text: style + lines.map((l) => l.text).join('\n') }] }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
+      }
+    };
+  }
+  const script = 'اقرأ الحوار ده بصوت درامي طبيعي، كل متكلم بصوته:\n' +
+    lines.map((l) => `${l.speaker}: ${l.text}`).join('\n');
+  return {
+    contents: [{ parts: [{ text: style + script }] }],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig: {
+        multiSpeakerVoiceConfig: {
+          speakerVoiceConfigs: speakers.map((s) => ({
+            speaker: s,
+            voiceConfig: { prebuiltVoiceConfig: { voiceName: (lines.find((l) => l.speaker === s) || {}).voiceName || 'Kore' } }
+          }))
+        }
+      }
+    }
+  };
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export function pcmToWavBlob(pcm, rate = 24000, channels = 1) {
+  const bytes = pcm instanceof Uint8Array ? pcm : new Uint8Array(pcm);
+  const header = new ArrayBuffer(44);
+  const v = new DataView(header);
+  const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  wr(0, 'RIFF'); v.setUint32(4, 36 + bytes.length, true); wr(8, 'WAVE');
+  wr(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, channels, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * channels * 2, true);
+  v.setUint16(32, channels * 2, true); v.setUint16(34, 16, true);
+  wr(36, 'data'); v.setUint32(40, bytes.length, true);
+  return new Blob([header, bytes], { type: 'audio/wav' });
+}
+
+export function pcmSeconds(bytes, rate = 24000, channels = 1) {
+  return Math.round((bytes / (rate * channels * 2)) * 100) / 100;
+}
+
+// بيسأل مفتاحه (نفس مفتاح الـpolish) على موديلات TTS بالترتيب لحد ما واحد يرد.
+export async function geminiSpeak(lines, opts = {}) {
+  const key = opts.key;
+  if (!key) throw new Error('محتاج مفتاح Google AI Studio في خانة المفتاح فوق');
+  const models = opts.models || ['gemini-2.5-flash-preview-tts', 'gemini-3.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
+  const body = geminiSpeechBody(lines, opts);
+  let lastErr = null;
+  for (const model of models) {
+    try {
+      const res = await fetch(`${GEMINI_BASE}/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      if (!res.ok) { lastErr = new Error(model + ': ' + res.status + ' ' + (await res.text()).slice(0, 160)); continue; }
+      const j = await res.json();
+      const part = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+      const audio = part.find((p) => p.inlineData && String(p.inlineData.mimeType || '').includes('audio'));
+      if (!audio) { lastErr = new Error(model + ': مفيش صوت في الرد'); continue; }
+      const pcm = b64ToBytes(audio.inlineData.data);
+      return { model, pcm, wav: pcmToWavBlob(pcm), seconds: pcmSeconds(pcm.length), bytes: pcm.length };
+    } catch (err) { lastErr = err; }
+  }
+  throw lastErr || new Error('Gemini TTS فشل');
+}
