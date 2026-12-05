@@ -53,6 +53,9 @@
   .hint{font-size:12px;color:var(--muted)}
   .err{color:var(--red);font-size:14px}
 .genrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tonerows{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.tonerow{display:flex;gap:8px;align-items:center;font-size:12px}
+.tonerow select{background:#111;color:#eee;border:1px solid #333;border-radius:6px;padding:2px 6px}
 </style>
 </head>
 <body>
@@ -269,6 +272,8 @@ function viewScript() {
     <div class="note" style="margin-top:10px">هدف: ${esc(s.goal)} · عقبة: ${esc(s.obstacle)} · تحول: ${esc(s.turn)}</div>
     <div class="lbl">الصوت المتوقّت — ${v.lines.length} سطر · ${v.total_sec} ثانية:</div>
     <table><tr><th>المتكلم</th><th>السطر</th><th>يبدأ</th><th>المدة</th><th>ملف wav</th></tr>${rows}</table>
+    <div class="lbl">إخراج كل سطر (النبرة تروح للسطر بتاعه بس):</div>
+    <div class="tonerows">${s.dialogue.map((d, i) => `<div class="tonerow"><span>${esc(d.char)}</span><select data-tone="${s.n}-${i}">${['narration','warning','defiance','whisper','grief','breath'].map((t) => `<option value="${t}"${t === 'narration' ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="hint">${esc(String(d.line).slice(0, 46))}…</span></div>`).join('')}</div>
     <div class="genrow">
       <button class="ghost" data-voicen="${s.n}">ولّد صوت المشهد (Gemini)</button>
       <button class="ghost" data-like="${s.n}">أعجبني — خزّنه للأفلام الجاية</button>
@@ -394,10 +399,20 @@ $('out').addEventListener('click', (e) => {
       const cast = P.cast || [];
       const rows = [];
       let t = 0;
-      for (const d of sc.dialogue) {
+      const DIRECTION = {
+        narration: 'اقرأها بصوت راوي سينمائي هادي، إيقاع متمهل، من غير تمثيل زايد، ووضوح كامل في المخارج.',
+        warning: 'قولها بتحذير تقيل: صوت واطي ومسيطر، وقفة قصيرة قبل آخر جملة، من غير ما تعلى.',
+        defiance: 'قولها بتحدي: صوت مرفوع شوية وثابت، تنفّس مسموع، من غير صراخ.',
+        whisper: 'قولها بصوت خافت قريب من الهمس، ببطء، والنفس مسموع، وخليها مسموعة وواضحة.',
+        grief: 'قولها بحزن مكتوم: الصوت بيتكسر في آخر الجملة، إيقاع بطيء، من غير عياط.',
+        breath: 'قولها بنفس تقيل قصير قبل الكلام، هادي، زي اللي بيلم نفسه.'
+      };
+      for (const [di, d] of sc.dialogue.entries()) {
         const c = cast.find((x) => x.name === d.char) || {};
         const voiceName = (c.voiceCast && c.voiceCast.voice) || (c.gender === 'female' ? 'Kore' : 'Orus');
-        const style = (c.voiceCast && c.voiceCast.feel) ? c.voiceCast.feel + '.' : '';
+        const sel = document.querySelector(`select[data-tone="${n}-${di}"]`);
+        const tone = (sel && sel.value) || 'narration';
+        const style = DIRECTION[tone] || DIRECTION.narration;
         slot.innerHTML = `<div class="hint">بيولّد ${esc(d.char)}… (${rows.length + 1}/${sc.dialogue.length})</div>`;
         const out = await geminiSpeak([{ speaker: d.char, text: d.line, voiceName }], { key, style });
         const url = URL.createObjectURL(out.wav);
