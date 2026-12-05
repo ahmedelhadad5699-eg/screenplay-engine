@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { run, stats } from './pipeline.js';
-import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, qcToMarkdown } from './export.js';
+import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, qcToMarkdown } from './export.js';
 import { slugify } from './core.js';
 
 function parseArgs(argv) {
@@ -23,11 +23,16 @@ function parseArgs(argv) {
 const args = parseArgs(process.argv.slice(2));
 const concept = args._.join(' ').trim();
 if (!concept) {
-  console.error('الاستخدام: node cli.mjs "فكرة الفيلم" [--genre دراما] [--pages 110] [--title الاسم] [--seed 42] [--out out/اسم]');
+  console.error('الاستخدام: node cli.mjs "فكرة الفيلم" [--genre دراما] [--pages 110] [--title الاسم] [--seed 42] [--sheets-file sheets.txt] [--out out/اسم]');
   process.exit(2);
 }
 
+const sheetsText = args['sheets-file']
+  ? fs.readFileSync(path.resolve(String(args['sheets-file'])), 'utf8')
+  : (typeof args.sheets === 'string' ? args.sheets : undefined);
+
 const opts = {
+  sheets: sheetsText,
   genre: args.genre,
   pages: args.pages ? Number(args.pages) : undefined,
   runtimeMin: args.runtime ? Number(args.runtime) : undefined,
@@ -47,6 +52,7 @@ const files = {
   [`${base}.html`]: toHTML(project, qc),
   [`${base}-scene-cards.md`]: toSceneCards(project),
   [`${base}-prompts.json`]: toPromptsJSON(project),
+  [`${base}-video-package.json`]: toVideoPackage(project),
   [`${base}-qc.md`]: qcToMarkdown(qc, project.meta),
   [`${base}.json`]: JSON.stringify(project, null, 2)
 };

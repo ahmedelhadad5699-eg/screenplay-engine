@@ -101,6 +101,31 @@ export function runQC(project) {
     gates.push({ id: 'frames', name: 'إطارات الشوتات (أول/آخر)', status: findings.length ? 'fail' : 'pass', total: shots, passed: Math.max(0, passed), findings });
   }
 
+  // 4b) قفل شيتات الشخصيات: كل توكن لازم يظهر في الفريمين
+  {
+    const sheets = project.sheets || [];
+    const findings = [];
+    let checked = 0, ok = 0;
+    if (!sheets.length) findings.push('مفيش شيتات محمّلة — الفريمات شغالة على الوصف الحر (ارفع شيتاتك في الخانة فوق)');
+    for (const s of scenes) {
+      for (const sh of s.shots) {
+        const names = (sh.continuity.characters || []).map((id) => (project.cast.find((c) => c.id === id) || {}).name || '');
+        for (const sheet of sheets) {
+          if (!names.some((n) => n && (n.includes(sheet.name) || sheet.name.includes(n.split(' ')[0])))) continue;
+          checked++;
+          const missing = sheet.tokens.filter((t) => {
+            const low = t.toLowerCase();
+            return !sh.firstFrame.prompt.toLowerCase().includes(low) || !sh.lastFrame.prompt.toLowerCase().includes(low);
+          });
+          if (missing.length) findings.push(`شوت ${sh.id} · ${sheet.name}: ناقص ${missing.join('، ')}`);
+          else ok++;
+        }
+      }
+    }
+    const bad = findings.filter((f) => f.includes('شوت')).length;
+    gates.push({ id: 'sheets', name: 'قفل شيتات الشخصيات (كل توكن في الفريمين)', status: bad ? 'fail' : 'pass', total: Math.max(1, checked), passed: ok, findings });
+  }
+
   // 5) الأصوات
   {
     const findings = [];
@@ -170,7 +195,7 @@ export function runQC(project) {
     gates.push(gate('repetition', 'التكرار (حركة وحوار)', total, findings));
   }
 
-  const weights = { structure: 16, 'scene-function': 20, continuity: 16, frames: 18, voice: 7, format: 3, repetition: 8, depth: 12 };
+  const weights = { structure: 15, 'scene-function': 18, continuity: 14, frames: 16, sheets: 12, voice: 6, format: 3, repetition: 6, depth: 10 };
   let score = 0, totalW = 0;
   for (const g of gates) {
     const w = weights[g.id] || 5;

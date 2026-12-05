@@ -85,3 +85,25 @@ export function nowISO() {
 export function titleCase(s) {
   return String(s).replace(/(^|\s)(\p{L})/gu, (m, sp, ch) => sp + ch.toUpperCase());
 }
+
+export function normalizeSheets(input) {
+  if (!input) return [];
+  let arr = [];
+  if (typeof input === 'string') {
+    const t = input.trim();
+    if (t.startsWith('[') || t.startsWith('{')) {
+      try { const j = JSON.parse(t); arr = Array.isArray(j) ? j : (j.characters || []); } catch (e) { arr = []; }
+    }
+    if (!arr.length) {
+      arr = t.split(/\n+/).map((line) => {
+        const m = line.split(/[:：|]/);
+        if (m.length < 2) return null;
+        return { name: m[0].trim(), tokens: m.slice(1).join(' ').split(/[,،;؛]+/).map((x) => x.trim()).filter(Boolean) };
+      }).filter(Boolean);
+    }
+  } else if (Array.isArray(input)) arr = input;
+  return arr.map((s) => ({
+    name: String(s.name || s.character || '').trim(),
+    tokens: (Array.isArray(s.tokens) ? s.tokens : String(s.tokens || s.sheet || '').split(/[,،;؛]+/)).map((x) => String(x).trim()).filter(Boolean)
+  })).filter((s) => s.name && s.tokens.length);
+}

@@ -64,6 +64,8 @@
   <div class="panel">
     <label for="concept">فكرة الفيلم (جملة أو اتنين)</label>
     <textarea id="concept" placeholder="مثال: صياد في الإسكندرية يلقى في شبكته خريطة سفينة غارقة، وبيبدأ رحلة مع ابنه عشان يلاقيها قبل تاجر آثار بيستغل الناس"></textarea>
+    <label for="sheets">شيتات الشخصيات (اختياري — سطر لكل شخصية: الاسم: توكن، توكن، توكن)</label>
+    <textarea id="sheets" placeholder="مروان غانم: قميص قطني أبيض، جاكيت كحلي، ميدالية نحاسية، سكين مطواة، شعر قصير، عيون بني، شارة الأمانة"></textarea>
     <div class="row">
       <div>
         <label for="genre">النوع</label>
@@ -115,7 +117,7 @@
 
 <script type="module">
 import { run, stats } from './pipeline.js';
-import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, qcToMarkdown } from './export.js';
+import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, qcToMarkdown } from './export.js';
 import { runQC } from './qc.js';
 import { polishProject, styleMemory, keyStore } from './llm.js';
 
@@ -131,7 +133,7 @@ $('go').addEventListener('click', () => {
   $('state').textContent = 'بيبني…';
   setTimeout(() => {
     try {
-      const opts = { genre: $('genre').value, pages: Number($('pages').value) || 110 };
+      const opts = { genre: $('genre').value, pages: Number($('pages').value) || 110, sheets: $('sheets').value };
       const seed = $('seed').value.trim();
       if (seed) opts.seed = Number(seed);
       const r = run(concept, opts);
@@ -248,6 +250,7 @@ function viewExport() {
     <button class="ghost" data-dl="html">نسخة للطبع .html</button>
     <button class="ghost" data-dl="cards">كروت المشاهد .md</button>
     <button class="ghost" data-dl="prompts">البرومبتات .json</button>
+    <button class="ghost" data-dl="video">باكدج الفيديو .json (فريم أول + آخر + برومبت + مدة بالترتيب)</button>
     <button class="ghost" data-dl="qc">فحص الجودة .md</button>
     <button class="ghost" data-dl="json">المشروع كامل .json</button>
   </div>`;
@@ -306,6 +309,7 @@ $('out').addEventListener('click', (e) => {
   if (k === 'html') dl(base + '.html', toHTML(P, Q), 'text/html;charset=utf-8');
   if (k === 'cards') dl(base + '-scene-cards.md', toSceneCards(P));
   if (k === 'prompts') dl(base + '-prompts.json', toPromptsJSON(P), 'application/json');
+  if (k === 'video') dl(base + '-video-package.json', toVideoPackage(P), 'application/json');
   if (k === 'qc') dl(base + '-qc.md', qcToMarkdown(Q, P.meta));
   if (k === 'json') dl(base + '.json', JSON.stringify(P, null, 2), 'application/json');
 });

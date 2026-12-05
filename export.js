@@ -208,3 +208,31 @@ export function qcToMarkdown(qc, meta) {
   });
   return L.join('\n');
 }
+
+export function toVideoPackage(p) {
+  const items = [];
+  let order = 1;
+  p.scenes.forEach((s) => s.shots.forEach((sh) => {
+    items.push({
+      order: order++,
+      shot_id: sh.id,
+      scene: s.n,
+      scene_slug: `${s.slug.intExt}. ${s.slug.location} - ${s.slug.timeAr}`,
+      duration_sec: sh.durationSec,
+      camera_move: sh.cameraMove,
+      characters: (sh.continuity.characters || []).map((id) => (p.cast.find((c) => c.id === id) || {}).name || id),
+      first_frame: { file: `${sh.id}-first.png`, prompt: sh.firstFrame.prompt },
+      last_frame: { file: `${sh.id}-last.png`, prompt: sh.lastFrame.prompt },
+      video_prompt: sh.videoPrompt,
+      continuity: sh.continuity
+    });
+  }));
+  return JSON.stringify({
+    project: p.meta.title,
+    style_lock: p.styleLock,
+    character_sheets: p.sheets || [],
+    pipeline: { consumes_in_order: ['first_frame.file', 'last_frame.file', 'video_prompt', 'duration_sec'], ordering: 'ascending shot order, scene by scene' },
+    shot_count: items.length,
+    shots: items
+  }, null, 2);
+}

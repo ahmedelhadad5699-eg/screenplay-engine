@@ -2,12 +2,13 @@
 import { buildFoundation } from './build.js';
 import { buildScenes } from './scenes.js';
 import { runQC } from './qc.js';
-import { ENGINE_VERSION } from './core.js';
+import { ENGINE_VERSION, normalizeSheets } from './core.js';
 
 export function run(concept, opts = {}) {
   if (!concept || !String(concept).trim()) throw new Error('محتاج فكرة الفيلم (concept)');
+  const sheets = normalizeSheets(opts.sheets);
   const f = buildFoundation(String(concept), opts);
-  const { scenes, ledger } = buildScenes(f, opts);
+  const { scenes, ledger } = buildScenes(f, { ...opts, sheets });
   const project = {
     engine: { name: 'screenplay-engine', version: ENGINE_VERSION },
     meta: f.meta,
@@ -22,7 +23,8 @@ export function run(concept, opts = {}) {
       sceneCount: f.beats.sceneCount
     },
     scenes,
-    ledger
+    ledger,
+    sheets
   };
   const qc = runQC(project);
   project.qc = { score: qc.score, verdict: qc.verdict, blockers: qc.blockers };

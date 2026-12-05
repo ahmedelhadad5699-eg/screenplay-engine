@@ -264,7 +264,7 @@ export function buildScenes(foundation, opts = {}) {
       shots: []
     };
 
-    scene.shots = buildShots(scene, { cast, styleLock, world, rng, prev: scenes[scenes.length - 1] });
+    scene.shots = buildShots(scene, { cast, styleLock, world, rng, sheets: opts.sheets || [], prev: scenes[scenes.length - 1] });
     scenes.push(scene);
     prevLocation = location;
     prevTime = time;
@@ -297,6 +297,7 @@ function applyVoice(line, character, rng) {
 
 function buildShots(scene, ctx) {
   const { cast, styleLock, world, rng, prev } = ctx;
+  const sheets = ctx.sheets || [];
   const sceneCast = scene.cast.map((c) => cast.find((x) => x.id === c.id)).filter(Boolean);
   const A = sceneCast[0];
   const B = sceneCast[1];
@@ -305,6 +306,8 @@ function buildShots(scene, ctx) {
   const light = LIGHT_EN[scene.slug.time] || LIGHT_EN.day;
   const chars = sceneCast.map((c) => `${promptName(c.name)} (${c.look})`).join('; ');
   const charIds = sceneCast.map((c) => promptName(c.name)).join(', ');
+  const sheetFor = (c) => sheets.find((sh) => c.name.includes(sh.name) || sh.name.includes(c.name.split(' ')[0]));
+  const sheetLine = sceneCast.map((c) => { const sh = sheetFor(c); return sh ? `${sh.name}: ${sh.tokens.join(', ')}` : null; }).filter(Boolean).join(' | ');
 
   const nShots = rng.weighted([[3, 3], [4, 5], [5, 2]]);
   const pool = rng.shuffle(SHOT_TYPES.slice(1));
@@ -330,7 +333,8 @@ function buildShots(scene, ctx) {
       `${styleLock.lens}, ${styleLock.palette} palette, ${styleLock.ratio}.\n` +
       `STYLE: ${styleLock.block}\n` +
       `CONTINUITY: characters ${chars || 'none'}; wardrobe locked to character sheet; ` +
-      `lighting and palette locked; style ${styleLock.id}; follows shot ${i === 0 ? (prev ? `${prev.n}.${prev.shots.length}` : 'none') : `${scene.n}.${i}`}.`;
+      `lighting and palette locked; style ${styleLock.id}; follows shot ${i === 0 ? (prev ? `${prev.n}.${prev.shots.length}` : 'none') : `${scene.n}.${i}`}.` +
+      (sheetLine ? `\nSHEET LOCK (every token, both frames): ${sheetLine}` : '');
 
     const firstFramePrompt = frame('FIRST FRAME', startAction);
     const lastFramePrompt = frame('LAST FRAME', endAction);
@@ -356,6 +360,7 @@ function buildShots(scene, ctx) {
         time: scene.slug.time,
         characters: sceneCast.map((c) => c.id),
         styleId: styleLock.id,
+        sheetTokens: sceneCast.filter((c) => sheetFor(c)).map((c) => sheetFor(c).tokens).flat(),
         followsShot: i === 0 ? (prev ? `${prev.n}.${prev.shots.length}` : null) : `${scene.n}.${i}`
       }
     });
