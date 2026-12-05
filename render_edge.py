@@ -73,17 +73,20 @@ def hz(v):
 
 
 async def say(text, voice, rate, pitch, volume, out_mp3):
+    """صوت واحد بس، من غير أي تبديل صامت: لو الصوت المطلوب فشل بنعيد عليه هو نفسه.
+    (خط بداية التاريخ عنده بدائل، لكن البديل الصامت بيكسر كاست المشهد، فمش بنستخدمه هنا.)"""
     last = None
-    for v in [voice] + FALLBACKS:
+    for attempt in range(5):
         try:
-            c = edge_tts.Communicate(text, v, rate=pct(rate), pitch=hz(pitch), volume=pct(volume))
+            c = edge_tts.Communicate(text, voice, rate=pct(rate), pitch=hz(pitch), volume=pct(volume))
             await c.save(out_mp3)
             if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 800:
-                return v
-            last = RuntimeError("ملف فاضي من " + v)
+                return voice
+            last = RuntimeError("ملف فاضي من " + voice)
         except Exception as e:  # noqa: BLE001
             last = e
-    raise SystemExit(f"edge-tts فشل على السطر: {last}")
+        await asyncio.sleep(2 + attempt)
+    raise SystemExit(f"edge-tts فشل على الصوت {voice} بعد 5 محاولات، ومش هنبدله بصوت تاني: {last}")
 
 
 def to_wav(src, dst):
