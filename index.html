@@ -130,7 +130,7 @@
 
 <script type="module">
 import { run, stats } from './pipeline.js';
-import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, toProductionPackage, toFilmPackage, sceneVoice, qcToMarkdown, genStill, stillSeed, STILL_DEFAULTS, geminiSpeak, pcmSeconds } from './export.js';
+import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, toProductionPackage, toFilmPackage, sceneVoice, qcToMarkdown, geminiSpeak, pcmSeconds } from './export.js';
 import { runQC } from './qc.js';
 import { polishProject, styleMemory, keyStore } from './llm.js';
 import { buildSaga, canonToMarkdown, sagaStats } from './saga.js';
@@ -292,8 +292,9 @@ function viewShots() {
       <div class="lbl">فريم أخير (Last Frame)</div><pre>${esc(sh.lastFrame.prompt)}</pre>
       <div class="lbl">برومبت الفيديو (Seedance: أول/آخر فريم)</div><pre>${esc(sh.videoPrompt)}</pre>
       <div class="genrow">
-        <button class="ghost" data-still="${esc(sh.id ?? sh.shot_id)}" data-which="first">ولّد الفريم الأول</button>
-        <button class="ghost" data-still="${esc(sh.id ?? sh.shot_id)}" data-which="last">ولّد الفريم الأخير</button>
+        <button class="ghost" data-copyshot="${esc(sh.id ?? sh.shot_id)}" data-which="first">انسخ برومبت الفريم الأول</button>
+        <button class="ghost" data-copyshot="${esc(sh.id ?? sh.shot_id)}" data-which="last">انسخ برومبت الفريم الأخير</button>
+        <button class="ghost" data-copyshot="${esc(sh.id ?? sh.shot_id)}" data-which="video">انسخ برومبت الفيديو</button>
       </div>
       <div class="stillslot"></div>
     </div>`).join('')}
@@ -316,6 +317,22 @@ function dl(name, text, type = 'text/plain;charset=utf-8') {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((res, rej) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    ok ? res() : rej(new Error('copy blocked'));
+  });
 }
 
 function viewExport() {
@@ -428,26 +445,20 @@ $('out').addEventListener('click', (e) => {
     })().catch((err) => { slot.innerHTML = `<span class="err">${esc(err.message)}</span>`; vb.disabled = false; });
     return;
   }
-  const st = e.target.closest('button[data-still]');
-  if (st && P) {
-    const id = st.dataset.still, which = st.dataset.which || 'first';
-    const card = st.closest('.card');
+  const cp = e.target.closest('button[data-copyshot]');
+  if (cp && P) {
+    const id = cp.dataset.copyshot, which = cp.dataset.which || 'first';
+    const card = cp.closest('.card');
     const slot = card.querySelector('.stillslot');
     const sh = P.scenes.flatMap((s) => s.shots).find((x) => String(x.id ?? x.shot_id) === String(id));
     if (!sh) return;
-    const prompt = which === 'first' ? sh.firstFrame.prompt : sh.lastFrame.prompt;
-    const seed = stillSeed(id, which);
-    st.disabled = true;
-    slot.innerHTML = '<div class="hint">بيولّد الصورة… (٥–٢٠ ثانية)</div>';
-    genStill(prompt, { seed }).then((g) => {
-      slot.innerHTML = `<img src="${g.objectUrl}" alt="still ${esc(id)}" style="max-width:100%;border-radius:8px;margin-top:8px">
-        <div class="note">${g.bytes} بايت · ${esc(STILL_DEFAULTS.model)} · ${STILL_DEFAULTS.width}×${STILL_DEFAULTS.height} · seed ${seed}</div>
-        <a href="${g.objectUrl}" download="${esc(id)}-${which}.jpg" style="display:inline-block;margin-top:6px">نزّل الصورة</a>
-        <div class="lbl">البرومبت اللي اتولدت منه بالحرف (sheet-locked):</div><pre>${esc(prompt)}</pre>`;
-      st.disabled = false;
-    }).catch((err) => {
-      slot.innerHTML = `<span class="err">${esc(err.message)}</span>`;
-      st.disabled = false;
+    const label = which === 'video' ? 'برومبت الفيديو' : (which === 'first' ? 'برومبت الفريم الأول' : 'برومبت الفريم الأخير');
+    const prompt = which === 'video' ? sh.videoPrompt : (which === 'first' ? sh.firstFrame.prompt : sh.lastFrame.prompt);
+    copyText(prompt).then(() => {
+      slot.innerHTML = `<div class="note">اتنسخ ${esc(label)} — الصقه في أي أداة صور أو فيديو.</div>
+        <div class="lbl">البرومبت زي ما هو (sheet-locked):</div><pre>${esc(prompt)}</pre>`;
+    }).catch(() => {
+      slot.innerHTML = `<div class="lbl">النسخ التلقائي مش شغال في المتصفح ده — انسخ من هنا:</div><pre>${esc(prompt)}</pre>`;
     });
     return;
   }
