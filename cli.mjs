@@ -5,6 +5,7 @@ import path from 'node:path';
 import { run, stats } from './pipeline.js';
 import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, qcToMarkdown } from './export.js';
 import { slugify } from './core.js';
+import { buildSaga, canonToMarkdown, sagaStats } from './saga.js';
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -23,7 +24,7 @@ function parseArgs(argv) {
 const args = parseArgs(process.argv.slice(2));
 const concept = args._.join(' ').trim();
 if (!concept) {
-  console.error('الاستخدام: node cli.mjs "فكرة الفيلم" [--genre دراما] [--pages 110] [--title الاسم] [--seed 42] [--sheets-file sheets.txt] [--out out/اسم]');
+  console.error('الاستخدام: node cli.mjs "فكرة الفيلم" [--genre دراما] [--pages 110] [--title الاسم] [--seed 42] [--sheets-file sheets.txt] [--parts 3] [--out out/اسم]');
   process.exit(2);
 }
 
@@ -40,6 +41,26 @@ const opts = {
   seed: args.seed ? Number(args.seed) : undefined,
   hero: args.hero
 };
+
+const partsArg = Number(args.parts) || 1;
+if (partsArg > 1) {
+  const saga = buildSaga(concept, { ...opts, parts: partsArg });
+  const outDirS = args.out ? path.resolve(args.out) : path.resolve('out', slugify(saga.canon.title));
+  fs.mkdirSync(outDirS, { recursive: true });
+  const baseS = slugify(saga.canon.title);
+  fs.writeFileSync(path.join(outDirS, `${baseS}-saga.json`), JSON.stringify(saga, null, 2), 'utf8');
+  fs.writeFileSync(path.join(outDirS, `${baseS}-canon.md`), canonToMarkdown(saga), 'utf8');
+  for (const p of saga.parts) {
+    fs.writeFileSync(path.join(outDirS, `${baseS}-part${p.index}.md`), toMarkdown(p.project, p.qc), 'utf8');
+    fs.writeFileSync(path.join(outDirS, `${baseS}-part${p.index}-video-package.json`), toVideoPackage(p.project), 'utf8');
+  }
+  const ss = sagaStats(saga);
+  console.log(`OK ${saga.canon.title} - saga ${ss.parts} parts`);
+  console.log(`   ${ss.scenes} scenes / ${ss.shots} shots / ${ss.frames} frames / ${ss.dead} deaths / ${ss.openThreads} open threads`);
+  console.log(`   continuity: ${saga.continuity.status} ${saga.continuity.findings.length}`);
+  console.log(`   files: ${outDirS}`);
+  process.exit(saga.continuity.status === 'pass' ? 0 : 1);
+}
 
 const { project, qc } = run(concept, opts);
 const outDir = args.out ? path.resolve(args.out) : path.resolve('out', slugify(project.meta.title));

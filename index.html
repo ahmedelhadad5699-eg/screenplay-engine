@@ -83,6 +83,13 @@
       </div>
     </div>
     <button id="go">ابني السيناريو</button>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <label for="parts">وضع الساغا: عدد الأجزاء (2 لحد 5)</label>
+        <input id="parts" type="number" value="3" min="2" max="5">
+      </div>
+      <div style="display:flex;align-items:flex-end"><button class="ghost" id="gosaga">ابني الساغا (ملحمة من أجزاء على قانون واحد)</button></div>
+    </div>
     <span class="hint" id="state"></span>
     <div class="stats" id="stats"></div>
   </div>
@@ -120,9 +127,10 @@ import { run, stats } from './pipeline.js';
 import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, qcToMarkdown } from './export.js';
 import { runQC } from './qc.js';
 import { polishProject, styleMemory, keyStore } from './llm.js';
+import { buildSaga, canonToMarkdown, sagaStats } from './saga.js';
 
 const $ = (id) => document.getElementById(id);
-let P = null, Q = null, TAB = 'overview';
+let P = null, Q = null, TAB = 'overview', SAGA = null, PART = 1;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -137,6 +145,8 @@ $('go').addEventListener('click', () => {
       const seed = $('seed').value.trim();
       if (seed) opts.seed = Number(seed);
       const r = run(concept, opts);
+      SAGA = null; PART = 1;
+      [...document.querySelectorAll('.sagaonly')].forEach((x) => x.classList.add('hide'));
       P = r.project; Q = r.qc;
       const s = stats(P);
       $('stats').innerHTML = `<div><b>${s.scenes}</b> مشهد</div><div><b>${s.shots}</b> شوت</div><div><b>${s.frames}</b> إطار (أول/آخر)</div><div><b>${s.lines}</b> سطر حوار</div><div>الجودة <b>${Q.score}/100</b></div>`;
@@ -147,6 +157,33 @@ $('go').addEventListener('click', () => {
       $('state').innerHTML = `<span class="err">حصل خطأ: ${esc(e.message)}</span>`;
     } finally {
       $('go').disabled = false;
+    }
+  }, 30);
+});
+
+$('gosaga').addEventListener('click', () => {
+  const concept = $('concept').value.trim();
+  if (!concept) { $('state').textContent = 'اكتب الفكرة الأول.'; return; }
+  $('gosaga').disabled = true;
+  $('state').textContent = 'بيبني الساغا…';
+  setTimeout(() => {
+    try {
+      const opts = { genre: $('genre').value, pages: Number($('pages').value) || 110, sheets: $('sheets').value, parts: Number($('parts').value) || 3 };
+      const seed = $('seed').value.trim();
+      if (seed) opts.seed = Number(seed);
+      SAGA = buildSaga(concept, opts);
+      PART = 1;
+      P = SAGA.parts[0].project; Q = SAGA.parts[0].qc;
+      const st = sagaStats(SAGA);
+      $('stats').innerHTML = `<div><b>${st.parts}</b> أجزاء</div><div><b>${st.scenes}</b> مشهد</div><div><b>${st.shots}</b> شوت</div><div><b>${st.frames}</b> إطار (أول/آخر)</div><div><b>${st.dead}</b> موت في القانون</div><div>التعارض <b>${SAGA.continuity.status === 'pass' ? 'سليم' : SAGA.continuity.findings.length + ' ملاحظة'}</b></div>`;
+      [...document.querySelectorAll('.sagaonly')].forEach((x) => x.classList.remove('hide'));
+      $('tabs').classList.remove('hide');
+      $('state').textContent = '';
+      render();
+    } catch (e) {
+      $('state').innerHTML = `<span class="err">حصل خطأ: ${esc(e.message)}</span>`;
+    } finally {
+      $('gosaga').disabled = false;
     }
   }, 30);
 });
@@ -168,13 +205,30 @@ function render() {
   if (TAB === 'shots') out.innerHTML = viewShots();
   if (TAB === 'qc') out.innerHTML = viewQC();
   if (TAB === 'export') out.innerHTML = viewExport();
+  if (TAB === 'canon') out.innerHTML = viewCanon();
+  if (TAB === 'check') out.innerHTML = viewCheck();
+}
+
+function viewCanon() {
+  return `<div class="panel"><h3 style="margin-top:0">فهرس القانون — ${esc(SAGA.canon.title)}</h3>
+    <pre style="white-space:pre-wrap;font-size:12px;line-height:1.7">${esc(canonToMarkdown(SAGA))}</pre></div>`;
+}
+
+function viewCheck() {
+  const c = SAGA.continuity;
+  return `<div class="panel"><h3 style="margin-top:0">فحص التعارض بين الأجزاء — ${c.status === 'pass' ? 'سليم ✅' : 'فيه تعارض ⚠️'}</h3>
+    ${c.findings.length ? '<ul>' + c.findings.slice(0, 30).map((f) => `<li>${esc(f)}</li>`).join('') + '</ul>' : '<div class="hint">مفيش تعارض بين الأجزاء.</div>'}
+    <div class="lbl">الموتى في القانون:</div><ul>${SAGA.deaths.map((d) => `<li>${esc(d.name)} — جزء ${d.part}، مشهد ${d.scene}</li>`).join('')}</ul>
+    <div class="lbl">الخيوط المفتوحة:</div><ul>${SAGA.openThreads.map((t) => `<li>جزء ${t.part}: ${esc(t.hook)}</li>`).join('')}</ul></div>`;
 }
 
 function viewOverview() {
   const b = P.structure.beats.map((x, i) =>
     `<tr><td>${i + 1}</td><td>${esc(x.nameAr)}</td><td>${x.page}</td><td>${x.sceneCount}</td><td>${esc(x.purpose)}</td></tr>`).join('');
+  const partsBar = SAGA ? `<div class="stats">${SAGA.parts.map((p) => `<button class="ghost" data-part="${p.index}" style="opacity:${p.index === PART ? 1 : 0.55}">الجزء ${p.index}: ${esc(p.label)} (${p.status === 'open' ? 'مفتوح' : 'مقفول'})</button>`).join('')}</div>` : '';
   return `<div class="panel">
     <h2 style="margin:0 0 6px">${esc(P.meta.title)}</h2>
+    ${partsBar}
     <div class="note">${esc(P.meta.logline)}</div>
     <div class="stats"><div>النوع <b>${esc(P.meta.genre)}</b></div><div>الصفحات <b>${P.meta.pages}</b></div><div>Seed <b>${P.meta.seed}</b></div><div>اللوك <b>${esc(P.styleLock.key)}</b></div></div>
     <h3>الفكرة</h3>
@@ -253,6 +307,7 @@ function viewExport() {
     <button class="ghost" data-dl="video">باكدج الفيديو .json (فريم أول + آخر + برومبت + مدة بالترتيب)</button>
     <button class="ghost" data-dl="qc">فحص الجودة .md</button>
     <button class="ghost" data-dl="json">المشروع كامل .json</button>
+    ${SAGA ? '<button class="ghost" data-dl="canon">فهرس القانون .md</button><button class="ghost" data-dl="sagajson">الساغا كاملة .json</button>' : ''}
   </div>`;
 }
 
@@ -289,6 +344,13 @@ $('polish').addEventListener('click', async () => {
 });
 
 $('out').addEventListener('click', (e) => {
+  const pb = e.target.closest('button[data-part]');
+  if (pb && SAGA) {
+    PART = Number(pb.dataset.part);
+    const part = SAGA.parts.find((x) => x.index === PART);
+    if (part) { P = part.project; Q = part.qc; render(); }
+    return;
+  }
   const like = e.target.closest('button[data-like]');
   if (like && P) {
     const n = Number(like.dataset.like);
@@ -310,6 +372,8 @@ $('out').addEventListener('click', (e) => {
   if (k === 'cards') dl(base + '-scene-cards.md', toSceneCards(P));
   if (k === 'prompts') dl(base + '-prompts.json', toPromptsJSON(P), 'application/json');
   if (k === 'video') dl(base + '-video-package.json', toVideoPackage(P), 'application/json');
+  if (k === 'canon' && SAGA) dl(base + '-canon.md', canonToMarkdown(SAGA));
+  if (k === 'sagajson' && SAGA) dl(base + '-saga.json', JSON.stringify(SAGA, null, 2), 'application/json');
   if (k === 'qc') dl(base + '-qc.md', qcToMarkdown(Q, P.meta));
   if (k === 'json') dl(base + '.json', JSON.stringify(P, null, 2), 'application/json');
 });
