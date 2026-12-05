@@ -51,33 +51,19 @@ function cloneFoundation(foundation, canon, p, plan, prevHook) {
   return f;
 }
 
-function applyDeath(scenes, f, p) {
-  const roleId = DEATH_ROLE[p];
-  if (!roleId) return null;
-  const victim = f.cast.find((c) => c.role === roleId);
-  if (!victim) return null;
-  const at = scenes[Math.min(scenes.length - 1, Math.floor(scenes.length * 0.72))];
-  at.death = { id: victim.id, name: victim.name, role: victim.role };
-  at.outcome = `${victim.name} بيموت في المشهد ده، ومحدش بيلحق ينقذه.`;
-  at.turn = `${victim.name} بيدفع التمن بنفسه.`;
-  for (const s of scenes.filter((x) => x.n > at.n)) {
-    s.cast = s.cast.filter((c) => c.id !== victim.id);
-    s.dialogue = s.dialogue.filter((d) => d.charId !== victim.id && d.char !== victim.name);
-    for (const sh of s.shots) {
-      sh.continuity.characters = (sh.continuity.characters || []).filter((id) => id !== victim.id);
-    }
-  }
-  return { part: p, id: victim.id, name: victim.name, role: victim.role, scene: at.n };
+function pickDeathScene(scenes, victim, fromN) {
+  return scenes.find((x) => x.n >= fromN && x.cast.some((c) => c.id === victim.id))
+    || [...scenes].reverse().find((x) => x.cast.some((c) => c.id === victim.id))
+    || null;
 }
 
-function stripCharacters(scenes, ids) {
-  for (const s of scenes) {
-    s.cast = s.cast.filter((c) => !ids.has(c.id));
-    s.dialogue = s.dialogue.filter((d) => !ids.has(d.charId));
-    for (const sh of s.shots) {
-      sh.continuity.characters = (sh.continuity.characters || []).filter((id) => !ids.has(id));
-    }
-  }
+function markDeath(scenes, victim, at, p) {
+  at.death = { id: victim.id, name: victim.name, role: victim.role };
+  at.outcome = victim.name + ' بيموت في المشهد ده، ومحدش بيلحق ينقذه.';
+  at.turn = victim.name + ' بيدفع التمن بنفسه.';
+  const next = scenes.find((x) => x.n === at.n + 1);
+  if (next) next.action.unshift(victim.name + ' اتساب على الأرض، ومحدش لحق ياخده.');
+  return { part: p, id: victim.id, name: victim.name, role: victim.role, scene: at.n };
 }
 
 function recordKnowledge(knowledge, scenes, p) {
@@ -103,10 +89,27 @@ export function buildSaga(concept, opts = {}) {
   for (let p = 1; p <= canon.parts; p++) {
     const plan = PART_PLAN[p - 1] || { label: `الجزء ${p}`, question: 'مين اللي بيدفع التمن؟', hook: 'حاجة من الجزء اللي فات فضلت مفتوحة' };
     const f = cloneFoundation(foundation, canon, p, plan, prevHook);
-    const { scenes, ledger } = buildScenes(f, { ...opts, sheets });
     const deadEarlier = new Set(deaths.map((d) => d.id));
-    if (deadEarlier.size) stripCharacters(scenes, deadEarlier);
-    const death = applyDeath(scenes, f, p);
+    const victim = DEATH_ROLE[p] ? f.cast.find((c) => c.role === DEATH_ROLE[p]) : null;
+    const total = f.beats.scenePages.length;
+    const deathN = victim ? Math.max(2, Math.min(total, Math.floor(total * 0.72))) : null;
+    const build = (dN) => buildScenes(f, {
+      ...opts,
+      sheets,
+      excludeFor: (n, id) => deadEarlier.has(id) || (!!victim && id === victim.id && n > dN)
+    });
+    let { scenes, ledger } = build(deathN);
+    let death = null;
+    if (victim) {
+      let at = pickDeathScene(scenes, victim, deathN);
+      if (at && at.n !== deathN) {
+        const rebuilt = build(at.n);
+        scenes = rebuilt.scenes;
+        ledger = rebuilt.ledger;
+        at = pickDeathScene(scenes, victim, at.n);
+      }
+      if (at) death = markDeath(scenes, victim, at, p);
+    }
     if (death) deaths.push(death);
     const last = scenes[scenes.length - 1];
     const open = p < canon.parts;

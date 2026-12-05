@@ -126,7 +126,7 @@
 
 <script type="module">
 import { run, stats } from './pipeline.js';
-import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, qcToMarkdown } from './export.js';
+import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, toProductionPackage, toFilmPackage, qcToMarkdown } from './export.js';
 import { runQC } from './qc.js';
 import { polishProject, styleMemory, keyStore } from './llm.js';
 import { buildSaga, canonToMarkdown, sagaStats } from './saga.js';
@@ -307,6 +307,7 @@ function viewExport() {
     <button class="ghost" data-dl="cards">كروت المشاهد .md</button>
     <button class="ghost" data-dl="prompts">البرومبتات .json</button>
     <button class="ghost" data-dl="video">باكدج الفيديو .json (فريم أول + آخر + برومبت + مدة بالترتيب)</button>
+    <button class="ghost" data-dl="package">حزمة الإنتاج .json (أجزاء + مشاهد + شوتات + فريمات + صوت متوقّت)</button>
     <button class="ghost" data-dl="qc">فحص الجودة .md</button>
     <button class="ghost" data-dl="json">المشروع كامل .json</button>
     ${SAGA ? '<button class="ghost" data-dl="canon">فهرس القانون .md</button><button class="ghost" data-dl="sagajson">الساغا كاملة .json</button>' : ''}
@@ -374,6 +375,7 @@ $('out').addEventListener('click', (e) => {
   if (k === 'cards') dl(base + '-scene-cards.md', toSceneCards(P));
   if (k === 'prompts') dl(base + '-prompts.json', toPromptsJSON(P), 'application/json');
   if (k === 'video') dl(base + '-video-package.json', toVideoPackage(P), 'application/json');
+  if (k === 'package') dl(base + '-production-package.json', SAGA ? toProductionPackage(SAGA) : toFilmPackage(P), 'application/json');
   if (k === 'canon' && SAGA) dl(base + '-canon.md', canonToMarkdown(SAGA));
   if (k === 'sagajson' && SAGA) dl(base + '-saga.json', JSON.stringify(SAGA, null, 2), 'application/json');
   if (k === 'qc') dl(base + '-qc.md', qcToMarkdown(Q, P.meta));

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { run, stats } from './pipeline.js';
-import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, qcToMarkdown } from './export.js';
+import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, toProductionPackage, toFilmPackage, qcToMarkdown } from './export.js';
 import { slugify } from './core.js';
 import { buildSaga, canonToMarkdown, sagaStats } from './saga.js';
 
@@ -50,6 +50,7 @@ if (partsArg > 1) {
   const baseS = slugify(saga.canon.title);
   fs.writeFileSync(path.join(outDirS, `${baseS}-saga.json`), JSON.stringify(saga, null, 2), 'utf8');
   fs.writeFileSync(path.join(outDirS, `${baseS}-canon.md`), canonToMarkdown(saga), 'utf8');
+  fs.writeFileSync(path.join(outDirS, `${baseS}-production-package.json`), toProductionPackage(saga), 'utf8');
   for (const p of saga.parts) {
     fs.writeFileSync(path.join(outDirS, `${baseS}-part${p.index}.md`), toMarkdown(p.project, p.qc), 'utf8');
     fs.writeFileSync(path.join(outDirS, `${baseS}-part${p.index}-video-package.json`), toVideoPackage(p.project), 'utf8');
@@ -74,6 +75,7 @@ const files = {
   [`${base}-scene-cards.md`]: toSceneCards(project),
   [`${base}-prompts.json`]: toPromptsJSON(project),
   [`${base}-video-package.json`]: toVideoPackage(project),
+  [`${base}-production-package.json`]: toFilmPackage(project),
   [`${base}-qc.md`]: qcToMarkdown(qc, project.meta),
   [`${base}.json`]: JSON.stringify(project, null, 2)
 };

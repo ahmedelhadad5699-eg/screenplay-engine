@@ -236,3 +236,117 @@ export function toVideoPackage(p) {
     shots: items
   }, null, 2);
 }
+
+const AR_CHARS_PER_SEC = 13;
+
+export function sceneVoice(scene) {
+  let t = 0;
+  const lines = [];
+  for (const d of scene.dialogue) {
+    const chars = String(d.line || '').length;
+    const sec = Math.max(1.2, Math.round((chars / AR_CHARS_PER_SEC) * 10) / 10);
+    lines.push({
+      speaker: d.char,
+      text: d.line,
+      chars,
+      start_sec: Math.round(t * 10) / 10,
+      duration_sec: sec,
+      file: `${scene.n}-${lines.length + 1}-${String(d.char || 'voice').replace(/\s+/g, '-')}.wav`
+    });
+    t += sec;
+  }
+  return { lines, total_sec: Math.round(t * 10) / 10 };
+}
+
+function sagaShape(saga) {
+  return {
+    canon: saga.canon,
+    timeline: saga.timeline || [],
+    continuity: saga.continuity || { status: 'pass', findings: [], dead: [] },
+    parts: saga.parts
+  };
+}
+
+export function toProductionPackage(saga) {
+  const shape = sagaShape(saga);
+  const parts = shape.parts.map((p) => {
+    const project = p.project;
+    const scenes = project.scenes.map((s) => {
+      const voice = sceneVoice(s);
+      const shots = s.shots.map((sh) => ({
+        shot_id: sh.id,
+        scene: s.n,
+        duration_sec: sh.durationSec,
+        camera_move: sh.cameraMove,
+        characters: (sh.continuity.characters || []).map((id) => (project.cast.find((c) => c.id === id) || {}).name || id),
+        image_prompt: sh.firstFrame.prompt,
+        first_frame: { file: `${sh.id}-first.png`, prompt: sh.firstFrame.prompt },
+        last_frame: { file: `${sh.id}-last.png`, prompt: sh.lastFrame.prompt },
+        video_prompt: sh.videoPrompt,
+        sheet_lock: sh.continuity.sheetTokens || []
+      }));
+      return {
+        scene: s.n,
+        beat: s.beatName,
+        slug: `${s.slug.intExt}. ${s.slug.location} - ${s.slug.timeAr}`,
+        cast: s.cast.map((c) => c.name),
+        value_shift: s.valueShift,
+        goal: s.goal,
+        obstacle: s.obstacle,
+        turn: s.turn,
+        death: s.death || null,
+        open_ending: !!s.openEnding,
+        voice_script: voice,
+        shots
+      };
+    });
+    return { part: p.index, label: p.label, status: p.status, title: project.meta.title, scene_count: scenes.length, scenes };
+  });
+  let order = 1;
+  for (const part of parts) for (const sc of part.scenes) for (const sh of sc.shots) sh.order = order++;
+  const shots = parts.reduce((a, p) => a + p.scenes.reduce((x, s) => x + s.shots.length, 0), 0);
+  const voiceSec = parts.reduce((a, p) => a + p.scenes.reduce((x, s) => x + s.voice_script.total_sec, 0), 0);
+  return JSON.stringify({
+    engine: 'screenplay-engine',
+    package: 'production',
+    created_at: new Date().toISOString(),
+    saga: { title: shape.canon.title, concept: shape.canon.concept, parts: shape.parts.length, genre: shape.canon.genre },
+    canon: {
+      kingdoms: shape.canon.kingdoms,
+      rulers: shape.canon.rulers,
+      laws: shape.canon.laws,
+      places: shape.canon.places,
+      style_lock: shape.canon.styleLock
+    },
+    timeline: shape.timeline,
+    continuity: shape.continuity,
+    character_sheets: (shape.parts[0] && shape.parts[0].project.sheets) || [],
+    pipeline: {
+      image: 'لكل شوت: image_prompt جاهز كستيل ثابت، وأول/آخر فريم برومبت منفصلين لنفس اللقطة',
+      video: 'غذّي أول فريم ثم آخر فريم ثم video_prompt ثم duration_sec بالترتيب التصاعدي',
+      voice: 'سجّل كل سطر في voice_script لملف wav، وحطه في المشهد عند start_sec'
+    },
+    totals: {
+      parts: parts.length,
+      scenes: parts.reduce((a, p) => a + p.scene_count, 0),
+      shots,
+      frames: shots * 2,
+      voice_sec: Math.round(voiceSec)
+    },
+    parts
+  }, null, 2);
+}
+
+export function toFilmPackage(project) {
+  const canon = {
+    title: project.meta.title,
+    concept: project.meta.concept,
+    genre: project.meta.genre,
+    kingdoms: (project.world.factions || []).map((x, i) => ({ id: `k${i + 1}`, name: x.name, want: x.want, method: x.method, cost: x.cost })),
+    rulers: project.cast.map((c) => ({ id: c.id, name: c.name, role: c.role, job: c.job, want: c.want })),
+    laws: project.world.rules || [],
+    places: project.world.setting || [],
+    styleLock: project.styleLock
+  };
+  return toProductionPackage({ canon, timeline: [], continuity: { status: 'pass', findings: [], dead: [] }, parts: [{ index: 1, label: 'فيلم واحد', status: 'closed', project }] });
+}

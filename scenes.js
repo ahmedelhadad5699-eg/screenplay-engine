@@ -150,14 +150,17 @@ export function buildScenes(foundation, opts = {}) {
     }
     if (prevTime === 'night' && time === 'day') ledger.day += 1;
 
-    // الموجودين
-    const others = cast.filter((c) => c.id !== cast[0].id);
-    const castIds = [cast[0].id];
+    // الموجودين (مع استبعاد اللي ماتوا قبل المشهد ده)
+    const excludeFor = opts.excludeFor || (() => false);
+    const pool = cast.filter((c) => !excludeFor(spec.n, c.id));
+    const lead = pool[0] || cast[0];
+    const others = pool.filter((c) => c.id !== lead.id);
+    const castIds = [lead.id];
     const nOthers = rng.weighted([[0, 1], [1, 5], [2, 3]]);
     for (const c of rng.picks(others, nOthers)) castIds.push(c.id);
     const sceneCast = castIds.map((id) => cast.find((c) => c.id === id));
     const A = sceneCast[0];
-    const B = sceneCast.find((c) => c.id !== A.id) || cast.find((c) => c.role === 'خصم');
+    const B = sceneCast.find((c) => c.id !== A.id) || pool.find((c) => c.role === 'خصم') || pool.find((c) => c.id !== A.id) || A;
 
     const systems = WORK_SYSTEMS[meta.genre] || WORK_SYSTEMS['دراما'];
     const sys = draw('system', systems);
