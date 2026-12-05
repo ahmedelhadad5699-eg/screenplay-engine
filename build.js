@@ -116,8 +116,15 @@ export function buildFoundation(concept, opts = {}) {
 function buildLogline(cast, world, concept) {
   const A = cast[0];
   const B = cast.find((c) => c.id !== A.id && (c.role === 'خصم' || c.role === 'حليف مزدوج')) || cast[1];
-  return `${A.name}، ${A.job} في ${world.setting[0]}، عايز ${A.want}، لكن ${B.name} واقف في طريقه. ` +
-    `لما ${concept.replace(/^[\s،.]*/, '').slice(0, 90)}، يبقى لازم يختار بين اللي بيعرفه واللي بيخاف يعترف بيه.`;
+  const place = (world.setting && world.setting[0]) || 'البلد';
+  const first = `${A.name}، ${A.job} في ${place}، عايز ${A.want}، لكن ${B.name} واقف في طريقه.`;
+  const c = String(concept || '').replace(/^[\s،.]*/, '').trim();
+  const clean = c.length > 0 && c.length <= 80 && !/[،,؛;:]$/.test(c);
+  const prop = (world.props && world.props[0]) || 'المفتاح';
+  const seed = clean
+    ? `لما ${c}، يبقى لازم يختار بين اللي بيعرفه واللي بيخاف يعترف بيه.`
+    : `لما ${prop} يظهر في ${place} و${B.name} بيحاول ياخده، ${A.name} يبقى لازم يختار بين اللي بيعرفه واللي بيخاف يعترف بيه.`;
+  return `${first} ${seed}`;
 }
 
 function buildCast(rng, G, heroName, opts) {
