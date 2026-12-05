@@ -12,6 +12,15 @@ const outDir = arg('out-dir', '/tmp/lines');
 fs.mkdirSync(outDir, { recursive: true });
 
 // إخراج كل نبرة: تعليمة تمثيل تروح لموديل الصوت مع السطر بتاعه بس
+
+// الريجستر المعتمد لكل شخصية (نفس تعليمات العينة اللي عجبته). لو الإخراج اتعارض مع الريجستر، الريجستر يكسب.
+const REGISTER = {
+  'الراوي': 'Arabic cinematic narrator, deep, measured, dramatic, film trailer tone.',
+  'الحاج سليم': 'Arabic elderly male voice, weary, gravelly, slow and bitter.',
+  'وليد': 'Arabic young male voice, warm, defiant but respectful.',
+  'نور': 'Arabic female voice, calm, cold, warning, low and steady.'
+};
+
 const DIRECTION = {
   narration: 'اقرأها كراوي فيلم سينمائي: إيقاع متمهل، وقفة قصيرة بعد أول جملة، شدّة خفيفة على الكلمة اللي بتحمل المعنى، ونهاية السطر تنزل بهدوء. من غير تمثيل زايد.',
   warning: 'قولها بتحذير تقيل ومكتوم: صوت واطي ومسيطر، [sighs] نفس قصير في الأول، وقفة قبل "جاي بدمه"، وشدّة على كلمة "بدمه". متعليش الصوت.',
@@ -29,7 +38,9 @@ for (const ln of plan.lines) {
   n++;
   const f0 = `${outDir}/${ln.file}`;
   if (fs.existsSync(f0) && fs.statSync(f0).size > 1000) { console.log(n, 'موجود، تخطي', ln.file); table.push(`${ln.speaker} → ${ln.voice} [${ln.tone}] (cached)`); continue; }
-  const style = DIRECTION[(ln.tone || 'narration').toLowerCase()] || DIRECTION.narration;
+  const base = REGISTER[ln.speaker] || '';
+  const dir = (plan.registerOnly === true) ? '' : (DIRECTION[(ln.tone || 'narration').toLowerCase()] || DIRECTION.narration);
+  const style = [base, dir].filter(Boolean).join(' ');
   const res = await geminiSpeak([{ speaker: ln.speaker, text: ln.text, voiceName: ln.voice }], { key, style });
   const f = `${outDir}/${ln.file}`;
   fs.writeFileSync(f, Buffer.from(await res.wav.arrayBuffer()));
