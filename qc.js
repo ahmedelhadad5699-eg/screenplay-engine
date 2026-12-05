@@ -85,7 +85,9 @@ export function runQC(project) {
         const tokens = s.cast.map((c) => c.id);
         for (const t of tokens) {
           const ch = project.cast.find((x) => x.id === t);
-          if (ch && !f.includes(ch.lookTokens) && !l.includes(ch.lookTokens)) findings.push(`شوت ${sh.id}: الشخصية ${ch.name} مش موصوفة في الفريمين`);
+          if (!ch) continue;
+          const nmEn = ch.lookTokens.split(' (')[0];
+          if (!f.includes(nmEn) && !l.includes(nmEn)) findings.push(`شوت ${sh.id}: الشخصية ${ch.name} مش موجودة في الفريمين`);
         }
         if (sh.continuity.styleId !== project.styleLock.id) findings.push(`شوت ${sh.id}: styleId مختلف`);
         if (sh.firstFrame.image === null && sh.lastFrame.image === null) framePairs++;

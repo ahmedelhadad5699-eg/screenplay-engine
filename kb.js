@@ -557,3 +557,14 @@ export const CLASH_LINES = [
   ['الشغل مش بيتقسم بالكلام.', 'وأنا مش باطلب كلام، باطلب حقي.', 'حقك ده على ورق؟', 'حقّي ده على إيديا.'],
   ['خد شغلك وامشي.', 'مش ماشي.', 'يبقى هتشوف.', 'شفت كتير قبلك.']
 ];
+
+export const EDGE_VOICES = { male: 'ar-EG-ShakirNeural', female: 'ar-EG-SalmaNeural' };
+export const VOICE_CAST = {
+  protagonist: { rate: '+0%', pitch: '+0Hz', feel: 'راجل في الأربعين، هادي وواضح' },
+  antagonist: { rate: '-8%', pitch: '-25Hz', feel: 'صوت تقيل وبطيء، بيهدد من غير ما يعلى' },
+  ally: { rate: '+8%', pitch: '+15Hz', feel: 'شاب سريع، عصبي شوية' },
+  mentor: { rate: '-5%', pitch: '-10Hz', feel: 'كبير في السن، بيقيس كلامه' },
+  love: { rate: '+3%', pitch: '+5Hz', feel: 'ست، دافية وحاسمة' },
+  mirror: { rate: '-2%', pitch: '-5Hz', feel: 'ست، باردة ومركّزة' },
+  double: { rate: '+12%', pitch: '+20Hz', feel: 'متحرك ومش ثابت' }
+};

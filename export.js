@@ -239,7 +239,7 @@ export function toVideoPackage(p) {
 
 const AR_CHARS_PER_SEC = 13;
 
-export function sceneVoice(scene) {
+export function sceneVoice(scene, cast = []) {
   let t = 0;
   const lines = [];
   for (const d of scene.dialogue) {
@@ -248,6 +248,7 @@ export function sceneVoice(scene) {
     lines.push({
       speaker: d.char,
       text: d.line,
+      voice: (cast.find((c) => c.name === d.char) || {}).voiceCast || null,
       chars,
       start_sec: Math.round(t * 10) / 10,
       duration_sec: sec,
@@ -272,7 +273,7 @@ export function toProductionPackage(saga) {
   const parts = shape.parts.map((p) => {
     const project = p.project;
     const scenes = project.scenes.map((s) => {
-      const voice = sceneVoice(s);
+      const voice = sceneVoice(s, project.cast);
       const shots = s.shots.map((sh) => ({
         shot_id: sh.id,
         scene: s.n,
@@ -300,7 +301,11 @@ export function toProductionPackage(saga) {
         shots
       };
     });
-    return { part: p.index, label: p.label, status: p.status, title: project.meta.title, scene_count: scenes.length, scenes };
+    return {
+      part: p.index, label: p.label, status: p.status, title: project.meta.title, scene_count: scenes.length,
+      voice_cast: project.cast.map((c) => ({ id: c.id, name: c.name, role: c.role, gender: c.gender, ...c.voiceCast })),
+      scenes
+    };
   });
   let order = 1;
   for (const part of parts) for (const sc of part.scenes) for (const sh of sc.shots) sh.order = order++;
@@ -321,6 +326,8 @@ export function toProductionPackage(saga) {
     timeline: shape.timeline,
     continuity: shape.continuity,
     character_sheets: (shape.parts[0] && shape.parts[0].project.sheets) || [],
+    voice_cast: (shape.parts[0] && shape.parts[0].project.cast) ? shape.parts[0].project.cast.map((c) => ({ id: c.id, name: c.name, role: c.role, gender: c.gender, ...c.voiceCast })) : [],
+    voices_available: { engine: 'edge-tts (free, no key)', egyptian_male: 'ar-EG-ShakirNeural', egyptian_female: 'ar-EG-SalmaNeural' },
     pipeline: {
       image: 'لكل شوت: image_prompt جاهز كستيل ثابت، وأول/آخر فريم برومبت منفصلين لنفس اللقطة',
       video: 'غذّي أول فريم ثم آخر فريم ثم video_prompt ثم duration_sec بالترتيب التصاعدي',

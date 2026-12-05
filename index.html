@@ -258,7 +258,7 @@ function viewCast() {
 
 function viewScript() {
   return `<div class="panel">` + P.scenes.map((s) => {
-    const v = sceneVoice(s);
+    const v = sceneVoice(s, P.cast);
     const rows = v.lines.map((l) => `<tr><td>${esc(l.speaker)}</td><td>${esc(l.text)}</td><td>${l.start_sec}s</td><td>${l.duration_sec}s</td><td>${esc(l.file)}</td></tr>`).join('');
     return `<div class="scene">
     <div class="slug">${esc(s.slug.intExt)}. ${esc(s.slug.location)} - ${esc(s.slug.timeAr)}</div>

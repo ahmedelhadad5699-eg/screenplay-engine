@@ -1,6 +1,6 @@
 // بناء الأساس: العنوان، الفكرة، العالم، الشخصيات، جدول النقاط، لوك الأسلوب.
 import { makeRng, fill, hashStr } from './core.js';
-import { GENRES, genreOf, STYLE_PRESETS, BEATS, ARCHETYPES, NAMES_M, NAMES_F, SURNAMES, VOICE_PROFILES, promptName } from './kb.js';
+import { GENRES, genreOf, STYLE_PRESETS, BEATS, ARCHETYPES, NAMES_M, NAMES_F, SURNAMES, VOICE_PROFILES, EDGE_VOICES, VOICE_CAST, promptName } from './kb.js';
 
 const TITLE_PATTERNS = [
   'آخر {noun}', 'اللي فاضل من {noun}', '{noun} في الليل', 'ظل {noun}', 'بعد {noun}', '{noun} الأخير',
@@ -132,16 +132,24 @@ function buildCast(rng, G, heroName, opts) {
   const used = new Set();
   return roles.map((roleId, idx) => {
     const arch = ARCHETYPES.find((a) => a.id === roleId);
+    const female = idx === 0 ? false : (roleId === 'love' || (rng.chance(0.35) && roleId !== 'antagonist'));
     let name;
     if (idx === 0) name = heroName;
     else {
-      const female = roleId === 'love' || (rng.chance(0.35) && roleId !== 'antagonist');
       const pool = female ? NAMES_F : NAMES_M;
       do { name = `${rng.pick(pool)} ${rng.pick(SURNAMES)}`; } while (used.has(name));
     }
     used.add(name);
-    const look = roleId === 'love' || (rng.chance(0.4) && roleId !== 'protagonist' && roleId !== 'antagonist')
-      ? rng.pick(LOOKS_F) : rng.pick(LOOKS_M);
+    const look = female ? rng.pick(LOOKS_F) : rng.pick(LOOKS_M);
+    const vprof = VOICE_CAST[roleId] || VOICE_CAST.protagonist;
+    const voiceCast = {
+      engine: 'edge',
+      voice: female ? EDGE_VOICES.female : EDGE_VOICES.male,
+      gender: female ? 'female' : 'male',
+      rate: vprof.rate,
+      pitch: vprof.pitch,
+      feel: vprof.feel
+    };
     const vp = VOICE_PROFILES[arch.role] || VOICE_PROFILES['بطل'];
     return {
       id: `C${idx + 1}`,
@@ -161,6 +169,8 @@ function buildCast(rng, G, heroName, opts) {
         'بيعرف مكان حاجة الناس بتدوّر عليها'
       ]),
       voice: { style: vp.style, maxWords: vp.maxWords, tics: vp.tics, taboo: vp.taboo },
+      gender: female ? 'female' : 'male',
+      voiceCast,
       look,
       lookTokens: `${promptName(name)} (${look})`,
       arc: {
