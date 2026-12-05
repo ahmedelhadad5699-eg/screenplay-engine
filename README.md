@@ -99,3 +99,4 @@ node cli.mjs "فكرة تانية" --genre فانتازيا --pages 95 --seed 42
 - الأمر: python3 tts.py out/الحزمة.json --part 1 --scene 21 --out out/voice --write-timing
 - بيكتب لكل سطر wav باسم المتكلم، وبيركبهم بالترتيب في part1-scene21.wav، وبيطلع timeline.json فيه الطول الحقيقي لكل سطر.
 - التوقيت في السيناريو تقديري (13 حرف/ثانية). مع --write-timing بيتكتب التوقيت الحقيقي من الصوت جوه نسخة الحزمة، فالسيناريو والصوت يبقوا واحد.
+- بعد ما الصورة تتولد: python3 img_attach.py out/الحزمة.json --shot 1.2 --file out/stills/1.2-first.png — بتحط مسار الصورة جنب الشوت في الحزمة وتطبع البرومبت اللي اتولدت منه.
