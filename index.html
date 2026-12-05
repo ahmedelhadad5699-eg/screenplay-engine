@@ -126,7 +126,7 @@
 
 <script type="module">
 import { run, stats } from './pipeline.js';
-import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, toProductionPackage, toFilmPackage, qcToMarkdown } from './export.js';
+import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, toVideoPackage, toProductionPackage, toFilmPackage, sceneVoice, qcToMarkdown } from './export.js';
 import { runQC } from './qc.js';
 import { polishProject, styleMemory, keyStore } from './llm.js';
 import { buildSaga, canonToMarkdown, sagaStats } from './saga.js';
@@ -257,14 +257,20 @@ function viewCast() {
 }
 
 function viewScript() {
-  return `<div class="panel">` + P.scenes.map((s) => `<div class="scene">
+  return `<div class="panel">` + P.scenes.map((s) => {
+    const v = sceneVoice(s);
+    const rows = v.lines.map((l) => `<tr><td>${esc(l.speaker)}</td><td>${esc(l.text)}</td><td>${l.start_sec}s</td><td>${l.duration_sec}s</td><td>${esc(l.file)}</td></tr>`).join('');
+    return `<div class="scene">
     <div class="slug">${esc(s.slug.intExt)}. ${esc(s.slug.location)} - ${esc(s.slug.timeAr)}</div>
     <div class="note">مشهد ${s.n} · ${esc(s.beatName)} · ${esc(s.valueShift)}</div>
     ${s.action.map((a) => `<p class="action">${esc(a)}</p>`).join('')}
     ${s.dialogue.map((d) => `<p class="cue">${esc(d.char)}</p><p class="line">${esc(d.line)}</p>`).join('')}
     <div class="note" style="margin-top:10px">هدف: ${esc(s.goal)} · عقبة: ${esc(s.obstacle)} · تحول: ${esc(s.turn)}</div>
+    <div class="lbl">الصوت المتوقّت — ${v.lines.length} سطر · ${v.total_sec} ثانية:</div>
+    <table><tr><th>المتكلم</th><th>السطر</th><th>يبدأ</th><th>المدة</th><th>ملف wav</th></tr>${rows}</table>
     <button class="ghost" data-like="${s.n}" style="margin-top:8px">أعجبني — خزّنه للأفلام الجاية</button>
-  </div>`).join('') + '</div>';
+  </div>`;
+  }).join('') + '</div>';
 }
 
 function viewShots() {
