@@ -582,3 +582,16 @@ export const VOICE_CAST = {
   mirror: { rate: '-2%', pitch: '-5Hz', feel: 'ست، باردة ومركّزة' },
   double: { rate: '+12%', pitch: '+20Hz', feel: 'متحرك ومش ثابت' }
 };
+
+// ===== ستايل الفيلم الأنمي — مقفول ومفيش انزلاق =====
+export const ANIME_STYLE_LOCK = {
+  key: 'anime-crystal-dawn-v1',
+  label: 'ستايل الفيلم الأنمي (مقفول)',
+  reference_frame: 'refs/anime-scene1.png',
+  tokens: [
+    'cinematic anime feature film', 'hand-painted background art', 'clean confident linework',
+    'soft rim light', 'violet and rose', 'volumetric mist', 'painterly faceted crystal', '16:9'
+  ],
+  forbid: ['photoreal', 'photorealism', 'live-action', 'live action', '3d render', 'cgi', 'hyperrealistic'],
+  block: 'STYLE: cinematic anime feature film, hand-painted background art, clean confident linework, soft rim light, dawn gradient sky in violet and rose, volumetric mist, painterly faceted crystal detail, wide 16:9 composition, no text, no watermark'
+};

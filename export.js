@@ -1,5 +1,6 @@
 // تصدير: Fountain (لبرامج السيناريو) + Markdown + HTML للطبع + كروت المشاهد + برومبتات JSON.
 import { joinAr } from './core.js';
+import { ANIME_STYLE_LOCK } from './kb.js';
 
 export function toFountain(p) {
   const L = [];
@@ -470,4 +471,17 @@ export async function geminiSpeak(lines, opts = {}) {
     } catch (err) { lastErr = err; }
   }
   throw lastErr || new Error('Gemini TTS فشل');
+}
+
+// ===== قفل الستايل: أي برومبت يبعد عن البلوك يتترفض قبل التوليد =====
+export function styleLockFindings(prompt, lock = ANIME_STYLE_LOCK) {
+  const p = String(prompt || '').toLowerCase();
+  const missing = lock.tokens.filter((t) => !p.includes(t.toLowerCase()));
+  const forbidden = lock.forbid.filter((t) => p.includes(t.toLowerCase()));
+  return { pass: missing.length === 0 && forbidden.length === 0, missing, forbidden, key: lock.key };
+}
+
+export function lockShotPrompt(prompt, lock = ANIME_STYLE_LOCK) {
+  const base = String(prompt || '').replace(/\s+STYLE:[^\n]*/i, '').trim();
+  return `${base}\n${lock.block}\nCONTINUITY: style locked to ${lock.key}; reference frame ${lock.reference_frame}; same world, same light, same palette.`;
 }
