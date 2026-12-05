@@ -1,0 +1,17 @@
+{
+  "bed": "crystal-dawn",
+  "lines": [
+    {"file": "01.wav", "speaker": "الراوي", "tone": "narration", "pause_after": 0.85, "voice": "Algenib",
+     "text": "مملكة الكريستال. الفجر بيلمس الأبراج، والمية بتنزل من الحدود زي ستارة فضة، والنهر الأحمر بيجري تحت المدينة زي شريان مفتوح."},
+    {"file": "02.wav", "speaker": "الحاج سليم", "tone": "warning", "pause_after": 0.65, "voice": "Iapetus",
+     "text": "البوابة بتفتح مع أول ضوء. اللي جاي النهاردة، جاي بدمه."},
+    {"file": "03.wav", "speaker": "وليد", "tone": "defiance", "pause_after": 0.25, "voice": "Achird",
+     "text": "أنا مش جاي أحارب. أنا جاي أسلّم رسالة."},
+    {"file": "04.wav", "speaker": "الحاج سليم", "tone": "whisper", "pause_after": 0.9, "voice": "Iapetus",
+     "text": "الرسالة دي، لو قريتها، المدينة كلها هتعرف مين سرق النهر."},
+    {"file": "05.wav", "speaker": "نور", "tone": "grief", "pause_after": 0.75, "voice": "Kore",
+     "text": "أبويا مات وهو بيحرس البوابة دي. مش هسيبها تقع في إيد حد تاني."},
+    {"file": "06.wav", "speaker": "الراوي", "tone": "narration", "pause_after": 0.0, "voice": "Algenib",
+     "text": "والشمس طلعت، والبوابة فتحت، ومملكة الكريستال ما كانتش زي ما كانت قبل الفجر."}
+  ]
+}
