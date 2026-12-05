@@ -1,0 +1,1 @@
+{"name":"screenplay-engine","version":"1.0.0","type":"module","description":"محرك كتابة السيناريو — من الفكرة إلى سيناريو كامل مع برومبتات صورة وفيديو لكل شوت","bin":{"screenplay":"./cli.mjs"},"scripts":{"demo":"node cli.mjs \"صياد في الإسكندرية يلقى خريطة سفينة غارقة وبيحاول ينقذ بيها ابنه من دين التاجر\" --genre دراما --pages 110"}}

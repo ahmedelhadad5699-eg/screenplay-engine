@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محرك السيناريو — من الفكرة للفيلم</title>
+<style>
+  :root{
+    --bg:#0d0f12; --panel:#15181d; --panel2:#1c2027; --line:#2a3038;
+    --ink:#eceff3; --muted:#9aa4b2; --amber:#e8a33d; --teal:#3fb6a8; --red:#e2605c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal","Segoe UI",system-ui,sans-serif;line-height:1.7}
+  header{padding:28px 20px 10px;max-width:1080px;margin:0 auto}
+  h1{margin:0;font-size:26px;letter-spacing:.2px}
+  h1 span{color:var(--amber)}
+  .sub{color:var(--muted);font-size:14px;margin-top:6px}
+  main{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  textarea,input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:12px;font-family:inherit;font-size:15px}
+  textarea{min-height:92px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:720px){.row{grid-template-columns:1fr}}
+  button{background:var(--amber);color:#161006;border:0;border-radius:10px;padding:13px 22px;font-weight:700;
+    font-size:16px;cursor:pointer;font-family:inherit;margin-top:14px}
+  button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:14px;padding:9px 14px}
+  button:disabled{opacity:.55;cursor:wait}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:12px}
+  .stats b{color:var(--ink)}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+  nav button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);font-weight:500;font-size:14px;padding:8px 14px;margin:0}
+  nav button.on{color:#161006;background:var(--amber);border-color:var(--amber);font-weight:700}
+  .scene{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:var(--panel2)}
+  .slug{font-weight:700;color:var(--amber);font-size:15px;letter-spacing:.4px}
+  .note{color:var(--muted);font-size:12px;margin:4px 0 10px}
+  .action{margin:8px 0}
+  .cue{margin:12px 0 0;font-weight:700;color:var(--teal);font-size:14px}
+  .line{margin:0}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#12151a}
+  .card h4{margin:0 0 8px;font-size:14px;color:var(--amber)}
+  pre{white-space:pre-wrap;background:#0a0c0f;border:1px solid var(--line);border-radius:8px;padding:10px;
+    font-size:12px;line-height:1.6;color:#cfd6df;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;margin:6px 0}
+  .lbl{font-size:12px;color:var(--muted);margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:7px;text-align:right}
+  .pass{color:var(--teal)} .fail{color:var(--red)}
+  .score{font-size:34px;font-weight:800}
+  .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted);margin-inline-start:8px}
+  ul{margin:6px 0;padding-inline-start:20px}
+  .hide{display:none}
+  .hint{font-size:12px;color:var(--muted)}
+  .err{color:var(--red);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>محرك السيناريو <span>· Screenplay Engine</span></h1>
+  <div class="sub">فكرة → عالم وشخصيات → 15 نقطة درامية → سيناريو مشهد بمشهد → فريم أول وفريم أخير وبرومبت فيديو لكل شوت → فحص جودة.</div>
+</header>
+
+<main>
+  <div class="panel">
+    <label for="concept">فكرة الفيلم (جملة أو اتنين)</label>
+    <textarea id="concept" placeholder="مثال: صياد في الإسكندرية يلقى في شبكته خريطة سفينة غارقة، وبيبدأ رحلة مع ابنه عشان يلاقيها قبل تاجر آثار بيستغل الناس"></textarea>
+    <div class="row">
+      <div>
+        <label for="genre">النوع</label>
+        <select id="genre">
+          <option>دراما</option><option>إثارة</option><option>فانتازيا</option><option>تاريخي</option><option>أكشن</option>
+        </select>
+      </div>
+      <div>
+        <label for="pages">عدد الصفحات (دقيقة ≈ صفحة)</label>
+        <input id="pages" type="number" value="110" min="20" max="180" step="5">
+      </div>
+      <div>
+        <label for="seed">Seed (اختياري — نفس الرقم = نفس النسخة)</label>
+        <input id="seed" type="number" placeholder="اتوماتيك">
+      </div>
+    </div>
+    <button id="go">ابني السيناريو</button>
+    <span class="hint" id="state"></span>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="panel">
+    <label>تحسين بالذكاء الاصطناعي (اختياري — مفتاح Gemini مجاني من Google AI Studio)</label>
+    <div class="row">
+      <div><input id="apikey" type="password" placeholder="الصق المفتاح هنا — بيتخزن في المتصفح بس" autocomplete="off"></div>
+      <div><input id="model" type="text" value="gemini-3.5-flash-lite" placeholder="الموديل"></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="ghost" id="savekey">حفظ المفتاح</button>
+        <button class="ghost" id="clearkey">مسح</button>
+        <span class="hint" id="keystate"></span>
+      </div>
+    </div>
+    <button class="ghost" id="polish" disabled>حسّن السيناريو بالمفتاح</button>
+    <span class="hint" id="polishstate"></span>
+    <div class="hint" id="memorystate"></div>
+  </div>
+
+  <nav id="tabs" class="hide">
+    <button data-tab="overview" class="on">نظرة عامة</button>
+    <button data-tab="cast">الشخصيات</button>
+    <button data-tab="script">السيناريو</button>
+    <button data-tab="shots">الشوتات والفريمات</button>
+    <button data-tab="qc">فحص الجودة</button>
+    <button data-tab="export">تنزيل</button>
+  </nav>
+
+  <div id="out"></div>
+</main>
+
+<script type="module">
+import { run, stats } from './pipeline.js';
+import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, qcToMarkdown } from './export.js';
+import { runQC } from './qc.js';
+import { polishProject, styleMemory, keyStore } from './llm.js';
+
+const $ = (id) => document.getElementById(id);
+let P = null, Q = null, TAB = 'overview';
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+$('go').addEventListener('click', () => {
+  const concept = $('concept').value.trim();
+  if (!concept) { $('state').textContent = 'اكتب الفكرة الأول.'; return; }
+  $('go').disabled = true;
+  $('state').textContent = 'بيبني…';
+  setTimeout(() => {
+    try {
+      const opts = { genre: $('genre').value, pages: Number($('pages').value) || 110 };
+      const seed = $('seed').value.trim();
+      if (seed) opts.seed = Number(seed);
+      const r = run(concept, opts);
+      P = r.project; Q = r.qc;
+      const s = stats(P);
+      $('stats').innerHTML = `<div><b>${s.scenes}</b> مشهد</div><div><b>${s.shots}</b> شوت</div><div><b>${s.frames}</b> إطار (أول/آخر)</div><div><b>${s.lines}</b> سطر حوار</div><div>الجودة <b>${Q.score}/100</b></div>`;
+      $('tabs').classList.remove('hide');
+      $('state').textContent = '';
+      render();
+    } catch (e) {
+      $('state').innerHTML = `<span class="err">حصل خطأ: ${esc(e.message)}</span>`;
+    } finally {
+      $('go').disabled = false;
+    }
+  }, 30);
+});
+
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]');
+  if (!b) return;
+  TAB = b.dataset.tab;
+  [...$('tabs').children].forEach((x) => x.classList.toggle('on', x === b));
+  render();
+});
+
+function render() {
+  if (!P) return;
+  const out = $('out');
+  if (TAB === 'overview') out.innerHTML = viewOverview();
+  if (TAB === 'cast') out.innerHTML = viewCast();
+  if (TAB === 'script') out.innerHTML = viewScript();
+  if (TAB === 'shots') out.innerHTML = viewShots();
+  if (TAB === 'qc') out.innerHTML = viewQC();
+  if (TAB === 'export') out.innerHTML = viewExport();
+}
+
+function viewOverview() {
+  const b = P.structure.beats.map((x, i) =>
+    `<tr><td>${i + 1}</td><td>${esc(x.nameAr)}</td><td>${x.page}</td><td>${x.sceneCount}</td><td>${esc(x.purpose)}</td></tr>`).join('');
+  return `<div class="panel">
+    <h2 style="margin:0 0 6px">${esc(P.meta.title)}</h2>
+    <div class="note">${esc(P.meta.logline)}</div>
+    <div class="stats"><div>النوع <b>${esc(P.meta.genre)}</b></div><div>الصفحات <b>${P.meta.pages}</b></div><div>Seed <b>${P.meta.seed}</b></div><div>اللوك <b>${esc(P.styleLock.key)}</b></div></div>
+    <h3>الفكرة</h3>
+    <ul><li>السؤال: ${esc(P.theme.question)}</li><li>الجواب: ${esc(P.theme.answer)}</li><li>الموتيف: ${esc(P.theme.motif)}</li><li>المفارقة: ${esc(P.theme.irony)}</li></ul>
+    <h3>العالم</h3>
+    <ul>${P.world.setting.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+    <ul>${P.world.factions.map((f) => `<li><b>${esc(f.name)}</b> — عايز ${esc(f.want)} · ${esc(f.method)} · الثمن ${esc(f.cost)}</li>`).join('')}</ul>
+    <h3>جدول النقاط (15)</h3>
+    <table><tr><th>#</th><th>النقطة</th><th>صفحة</th><th>مشاهد</th><th>الوظيفة</th></tr>${b}</table>
+  </div>`;
+}
+
+function viewCast() {
+  return `<div class="panel"><h3 style="margin-top:0">الشخصيات (${P.cast.length})</h3>` +
+    P.cast.map((c) => `<div class="card">
+      <h4>${esc(c.name)} — ${esc(c.roleLabel)} <span class="badge">${esc(c.voice.style)}</span></h4>
+      <div>عايز: ${esc(c.want)} · محتاج: ${esc(c.need)}</div>
+      <div>عيبه: ${esc(c.flaw)} · جرحه: ${esc(c.wound)}</div>
+      <div>سره: ${esc(c.secret)}</div>
+      <div class="note">القوس: ${esc(c.arc.start)} ← ${esc(c.arc.mid)} ← ${esc(c.arc.end)}</div>
+      <div class="lbl">لوك ثابت (يتحط في كل برومبت صورة):</div>
+      <pre>${esc(c.lookTokens)}</pre>
+    </div>`).join('') + '</div>';
+}
+
+function viewScript() {
+  return `<div class="panel">` + P.scenes.map((s) => `<div class="scene">
+    <div class="slug">${esc(s.slug.intExt)}. ${esc(s.slug.location)} - ${esc(s.slug.timeAr)}</div>
+    <div class="note">مشهد ${s.n} · ${esc(s.beatName)} · ${esc(s.valueShift)}</div>
+    ${s.action.map((a) => `<p class="action">${esc(a)}</p>`).join('')}
+    ${s.dialogue.map((d) => `<p class="cue">${esc(d.char)}</p><p class="line">${esc(d.line)}</p>`).join('')}
+    <div class="note" style="margin-top:10px">هدف: ${esc(s.goal)} · عقبة: ${esc(s.obstacle)} · تحول: ${esc(s.turn)}</div>
+    <button class="ghost" data-like="${s.n}" style="margin-top:8px">أعجبني — خزّنه للأفلام الجاية</button>
+  </div>`).join('') + '</div>';
+}
+
+function viewShots() {
+  return `<div class="panel">` + P.scenes.map((s) => `<div class="scene">
+    <div class="slug">مشهد ${s.n} — ${esc(s.slug.location)} (${esc(s.slug.timeAr)})</div>
+    ${s.shots.map((sh) => `<div class="card">
+      <h4>شوت ${sh.id} · ${esc(sh.type)} · ${esc(sh.cameraMove)} · ${sh.durationSec}ث</h4>
+      <div class="lbl">فريم أول (First Frame)</div><pre>${esc(sh.firstFrame.prompt)}</pre>
+      <div class="lbl">فريم أخير (Last Frame)</div><pre>${esc(sh.lastFrame.prompt)}</pre>
+      <div class="lbl">برومبت الفيديو (Seedance: أول/آخر فريم)</div><pre>${esc(sh.videoPrompt)}</pre>
+    </div>`).join('')}
+  </div>`).join('') + '</div>';
+}
+
+function viewQC() {
+  const g = Q.gates.map((x) => `<div class="card">
+    <h4 class="${x.status === 'pass' ? 'pass' : 'fail'}">${x.status === 'pass' ? '✅' : '⚠️'} ${esc(x.name)} — ${x.passed}/${x.total}</h4>
+    ${x.findings.length ? '<ul>' + x.findings.slice(0, 12).map((f) => `<li>${esc(f)}</li>`).join('') + '</ul>' : '<div class="hint">مفيش ملاحظات.</div>'}
+  </div>`).join('');
+  return `<div class="panel"><div class="score ${Q.score >= 90 ? 'pass' : ''}">${Q.score}/100</div>
+    <div class="note">${esc(Q.verdict)}</div>${g}</div>`;
+}
+
+function dl(name, text, type = 'text/plain;charset=utf-8') {
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+function viewExport() {
+  return `<div class="panel">
+    <h3 style="margin-top:0">تنزيل</h3>
+    <p class="hint">السيناريو بصيغة Fountain يفتح في Final Draft وWriterDuet. ملف البرومبتات فيه كل شوت بفريم أول وفريم أخير وبرومبت الفيديو، جاهز للبص.</p>
+    <button class="ghost" data-dl="fountain">السيناريو .fountain</button>
+    <button class="ghost" data-dl="md">السيناريو .md</button>
+    <button class="ghost" data-dl="html">نسخة للطبع .html</button>
+    <button class="ghost" data-dl="cards">كروت المشاهد .md</button>
+    <button class="ghost" data-dl="prompts">البرومبتات .json</button>
+    <button class="ghost" data-dl="qc">فحص الجودة .md</button>
+    <button class="ghost" data-dl="json">المشروع كامل .json</button>
+  </div>`;
+}
+
+const mem = styleMemory();
+const ks = keyStore();
+const refreshKeyState = () => {
+  $('apikey').value = ks.get();
+  $('keystate').textContent = ks.has() ? 'المفتاح محفوظ' : 'من غير مفتاح: الوضع العادي شغال';
+  $('polish').disabled = !ks.has() || !P;
+  const n = mem.all().length;
+  $('memorystate').textContent = n ? `ذاكرة الأسلوب: ${n} مشهد متعلّم عليه` : 'ذاكرة الأسلوب فاضية — دوس "أعجبني" على أي مشهد';
+};
+$('savekey').addEventListener('click', () => { ks.set($('apikey').value.trim()); refreshKeyState(); });
+$('clearkey').addEventListener('click', () => { ks.set(''); refreshKeyState(); });
+$('polish').addEventListener('click', async () => {
+  if (!P || !ks.has()) return;
+  $('polish').disabled = true;
+  $('polishstate').textContent = 'بيحسّن…';
+  try {
+    const res = await polishProject(P, ks.get(), {
+      model: $('model').value.trim() || undefined,
+      styleMemory: mem.hints(),
+      onProgress: (d, t, f) => { $('polishstate').textContent = `${d}/${t}${f ? ' · فشل ' + f : ''}`; }
+    });
+    Q = runQC(P);
+    $('stats').innerHTML = `<div><b>${stats(P).scenes}</b> مشهد</div><div><b>${stats(P).shots}</b> شوت</div><div><b>${stats(P).frames}</b> إطار (أول/آخر)</div><div><b>${stats(P).lines}</b> سطر حوار</div><div>الجودة <b>${Q.score}/100</b></div>`;
+    $('polishstate').textContent = `خلص: ${res.done - res.failed}/${res.total} مشهد محسّن${res.failed ? ' · ' + res.failed + ' فشل' : ''}`;
+    render();
+  } catch (e) {
+    $('polishstate').innerHTML = `<span class="err">${esc(e.message)}</span>`;
+  } finally {
+    $('polish').disabled = false;
+  }
+});
+
+$('out').addEventListener('click', (e) => {
+  const like = e.target.closest('button[data-like]');
+  if (like && P) {
+    const n = Number(like.dataset.like);
+    const sc = P.scenes.find((x) => x.n === n);
+    if (sc) {
+      mem.add({ n, hint: `${sc.valueShift}: ${sc.summary}`, styleKey: P.styleLock.key, genre: P.meta.genre });
+      like.textContent = '✓ اتسجل';
+      refreshKeyState();
+    }
+    return;
+  }
+  const b = e.target.closest('button[data-dl]');
+  if (!b || !P) return;
+  const k = b.dataset.dl;
+  const base = P.meta.title.replace(/\s+/g, '-');
+  if (k === 'fountain') dl(base + '.fountain', toFountain(P));
+  if (k === 'md') dl(base + '.md', toMarkdown(P, Q));
+  if (k === 'html') dl(base + '.html', toHTML(P, Q), 'text/html;charset=utf-8');
+  if (k === 'cards') dl(base + '-scene-cards.md', toSceneCards(P));
+  if (k === 'prompts') dl(base + '-prompts.json', toPromptsJSON(P), 'application/json');
+  if (k === 'qc') dl(base + '-qc.md', qcToMarkdown(Q, P.meta));
+  if (k === 'json') dl(base + '.json', JSON.stringify(P, null, 2), 'application/json');
+});
+
+refreshKeyState();
+$('tabs').addEventListener('click', () => setTimeout(refreshKeyState, 0));
+</script>
+</body>
+</html>

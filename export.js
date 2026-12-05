@@ -1,0 +1,210 @@
+// تصدير: Fountain (لبرامج السيناريو) + Markdown + HTML للطبع + كروت المشاهد + برومبتات JSON.
+import { joinAr } from './core.js';
+
+export function toFountain(p) {
+  const L = [];
+  L.push(`Title: ${p.meta.title}`);
+  L.push('Credit: محرك السيناريو — Screenplay Engine');
+  L.push(`Author: ${p.meta.author || 'أحمد محمد'}`);
+  L.push(`Draft date: ${new Date(p.meta.createdAt).toISOString().slice(0, 10)}`);
+  L.push(`Genre: ${p.meta.genre}`);
+  L.push(`Logline: ${p.meta.logline}`);
+  L.push('', '===', '');
+  p.scenes.forEach((s, i) => {
+    L.push(`${s.slug.intExt}. ${s.slug.location} - ${s.slug.timeAr}`);
+    L.push('');
+    s.action.forEach((a) => { L.push(a); L.push(''); });
+    s.dialogue.forEach((d) => {
+      L.push(d.char.toUpperCase());
+      L.push(d.line);
+      L.push('');
+    });
+    if (i < p.scenes.length - 1) L.push('> CUT TO:', '');
+  });
+  return L.join('\n');
+}
+
+export function toMarkdown(p, qc) {
+  const L = [];
+  L.push(`# ${p.meta.title}`);
+  L.push('');
+  L.push(`**لوجلاين:** ${p.meta.logline}`);
+  L.push('');
+  L.push(`**النوع:** ${p.meta.genre} · **المدة:** ~${p.meta.runtimeMin} دقيقة · **الصفحات:** ${p.meta.pages} · **Seed:** ${p.meta.seed}`);
+  L.push('');
+  L.push('## الفكرة');
+  L.push(`- السؤال: ${p.theme.question}`);
+  L.push(`- الجواب: ${p.theme.answer}`);
+  L.push(`- الموتيف: ${p.theme.motif}`);
+  L.push(`- المفارقة: ${p.theme.irony}`);
+  L.push('');
+  L.push('## العالم');
+  L.push(`- المكان: ${p.world.setting.join(' · ')}`);
+  L.push(`- الزمن: ${p.world.era}`);
+  p.world.rules.forEach((r) => L.push(`- ${r}`));
+  L.push('');
+  L.push('### القوى');
+  p.world.factions.forEach((f) => L.push(`- **${f.name}** — عايز: ${f.want} · الوسيلة: ${f.method} · الثمن: ${f.cost}`));
+  L.push('');
+  L.push('## الشخصيات');
+  for (const c of p.cast) {
+    L.push(`### ${c.name} — ${c.roleLabel}`);
+    L.push(`- عايز: ${c.want}`);
+    L.push(`- محتاج: ${c.need}`);
+    L.push(`- عيبه: ${c.flaw}`);
+    L.push(`- جرحه: ${c.wound}`);
+    L.push(`- سره: ${c.secret}`);
+    L.push(`- القوس: ${c.arc.start} ← ${c.arc.mid} ← ${c.arc.end}`);
+    L.push(`- الشكل (لوك): ${c.look}`);
+    L.push('');
+  }
+  L.push('## جدول النقاط');
+  L.push('| # | النقطة | صفحة | مشاهد | الوظيفة |');
+  L.push('|---|-------|------|-------|---------|');
+  p.structure.beats.forEach((b, i) => L.push(`| ${i + 1} | ${b.nameAr} | ${b.page} | ${b.sceneCount} | ${b.purpose} |`));
+  L.push('');
+  L.push('## السيناريو');
+  L.push('');
+  p.scenes.forEach((s) => {
+    L.push(`### ${s.slug.intExt}. ${s.slug.location} - ${s.slug.timeAr}  <sub>مشهد ${s.n} · ${s.beatName}</sub>`);
+    L.push('');
+    s.action.forEach((a) => { L.push(a); L.push(''); });
+    s.dialogue.forEach((d) => { L.push(`**${d.char}**`); L.push(d.line); L.push(''); });
+    L.push(`> هدف: ${s.goal} · عقبة: ${s.obstacle} · تحول: ${s.turn} · ${s.valueShift}`);
+    L.push('');
+  });
+  if (qc) {
+    L.push('## فحص الجودة');
+    L.push(`**النتيجة: ${qc.score}/100 — ${qc.verdict}**`);
+    L.push('');
+    qc.gates.forEach((g) => {
+      L.push(`- ${g.status === 'pass' ? '✅' : '⚠️'} ${g.name} (${g.passed}/${g.total})`);
+      g.findings.slice(0, 8).forEach((f) => L.push(`  - ${f}`));
+    });
+  }
+  return L.join('\n');
+}
+
+export function toHTML(p, qc) {
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const body = p.scenes.map((s) => `
+    <section class="scene">
+      <h3 class="slug">${esc(s.slug.intExt)}. ${esc(s.slug.location)} - ${esc(s.slug.timeAr)}</h3>
+      <div class="note">مشهد ${s.n} · ${esc(s.beatName)} · ${esc(s.valueShift)}</div>
+      ${s.action.map((a) => `<p class="action">${esc(a)}</p>`).join('')}
+      ${s.dialogue.map((d) => `<p class="cue">${esc(d.char)}</p><p class="line">${esc(d.line)}</p>`).join('')}
+    </section>`).join('');
+
+  const cast = p.cast.map((c) => `<li><b>${esc(c.name)}</b> — ${esc(c.roleLabel)}: عايز ${esc(c.want)}، محتاج ${esc(c.need)}، عيبه ${esc(c.flaw)}.</li>`).join('');
+  const beats = p.structure.beats.map((b, i) => `<tr><td>${i + 1}</td><td>${esc(b.nameAr)}</td><td>${b.page}</td><td>${b.sceneCount}</td><td>${esc(b.purpose)}</td></tr>`).join('');
+  const qcHtml = qc ? `<h2>فحص الجودة — ${qc.score}/100 (${esc(qc.verdict)})</h2>` + qc.gates.map((g) => `<p>${g.status === 'pass' ? '✅' : '⚠️'} ${esc(g.name)} — ${g.passed}/${g.total}</p>`).join('') : '';
+
+  return `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(p.meta.title)}</title>
+<style>
+  :root{--ink:#141414;--muted:#6b6b6b;--line:#dcd6c8;--paper:#fbf8f1}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Amiri","Noto Naskh Arabic",Georgia,serif;line-height:1.9}
+  .page{max-width:820px;margin:0 auto;padding:56px 32px}
+  h1{font-size:40px;margin:0 0 8px}
+  h2{font-size:22px;margin:40px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .logline{font-size:18px;color:#333;margin:12px 0 24px}
+  .meta{color:var(--muted);font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:6px;text-align:right}
+  .scene{margin:26px 0;page-break-inside:avoid}
+  .slug{font-weight:700;letter-spacing:.5px;margin:0 0 2px;font-size:16px}
+  .note{color:var(--muted);font-size:12px;margin-bottom:8px}
+  .action{margin:10px 0}
+  .cue{margin:14px 0 0;font-weight:700;color:#222}
+  .line{margin:0 0 6px}
+  @media print{body{background:#fff}.page{padding:0}h2{page-break-after:avoid}}
+</style></head><body><div class="page">
+<h1>${esc(p.meta.title)}</h1>
+<div class="logline">${esc(p.meta.logline)}</div>
+<div class="meta">${esc(p.meta.genre)} · ~${p.meta.runtimeMin} دقيقة · ${p.meta.pages} صفحة · Seed ${p.meta.seed}</div>
+<h2>الفكرة</h2><p>${esc(p.theme.question)} — ${esc(p.theme.answer)}</p>
+<h2>العالم</h2><p>${esc(p.world.setting.join(' · '))} — ${esc(p.world.era)}</p>
+<h2>الشخصيات</h2><ul>${cast}</ul>
+<h2>جدول النقاط</h2><table><tr><th>#</th><th>النقطة</th><th>صفحة</th><th>مشاهد</th><th>الوظيفة</th></tr>${beats}</table>
+<h2>السيناريو</h2>${body}
+${qcHtml}
+</div></body></html>`;
+}
+
+export function toSceneCards(p) {
+  const L = [];
+  L.push(`# كروت مشاهد — ${p.meta.title}`);
+  L.push('');
+  p.scenes.forEach((s) => {
+    L.push(`## مشهد ${s.n} — ${s.slug.intExt}. ${s.slug.location} — ${s.slug.timeAr}`);
+    L.push(`**النقطة:** ${s.beatName} · **الصراع:** ${s.conflictType} · **القيمة:** ${s.valueShift}`);
+    L.push('');
+    L.push(`- الهدف: ${s.goal}`);
+    L.push(`- العقبة: ${s.obstacle}`);
+    L.push(`- التحول: ${s.turn}`);
+    L.push(`- النتيجة: ${s.outcome}`);
+    L.push(`- الموجودين: ${s.cast.map((c) => c.name).join('، ')}`);
+    L.push('');
+    s.shots.forEach((sh) => {
+      L.push(`### شوت ${sh.id} — ${sh.type} · ${sh.cameraMove} · ${sh.durationSec}ث`);
+      L.push('**الفريم الأول**');
+      L.push('```');
+      L.push(sh.firstFrame.prompt);
+      L.push('```');
+      L.push('**الفريم الأخير**');
+      L.push('```');
+      L.push(sh.lastFrame.prompt);
+      L.push('```');
+      L.push('**برومبت الفيديو**');
+      L.push('```');
+      L.push(sh.videoPrompt);
+      L.push('```');
+      L.push('');
+    });
+  });
+  return L.join('\n');
+}
+
+export function toPromptsJSON(p) {
+  const shots = [];
+  p.scenes.forEach((s) => s.shots.forEach((sh) => shots.push({
+    shot_id: sh.id,
+    scene: s.n,
+    beat: s.beatId,
+    type: sh.type,
+    camera_move: sh.cameraMove,
+    duration_sec: sh.durationSec,
+    first_frame_prompt: sh.firstFrame.prompt,
+    last_frame_prompt: sh.lastFrame.prompt,
+    video_prompt: sh.videoPrompt,
+    first_frame_image: sh.firstFrame.image,
+    last_frame_image: sh.lastFrame.image,
+    continuity: sh.continuity
+  })));
+  return JSON.stringify({
+    project: p.meta.title,
+    style_lock: p.styleLock,
+    character_locks: p.cast.map((c) => ({ id: c.id, name: c.name, tokens: c.lookTokens })),
+    shots
+  }, null, 2);
+}
+
+export function qcToMarkdown(qc, meta) {
+  const L = [];
+  L.push(`# فحص الجودة — ${meta ? meta.title : ''}`);
+  L.push('');
+  L.push(`**النتيجة: ${qc.score}/100 — ${qc.verdict}**`);
+  L.push('');
+  qc.gates.forEach((g) => {
+    L.push(`## ${g.status === 'pass' ? '✅' : '⚠️'} ${g.name} — ${g.passed}/${g.total}`);
+    if (g.findings.length) {
+      g.findings.slice(0, 25).forEach((f) => L.push(`- ${f}`));
+      if (g.findings.length > 25) L.push(`- ... و${g.findings.length - 25} ملاحظة تانية`);
+    }
+    L.push('');
+  });
+  return L.join('\n');
+}

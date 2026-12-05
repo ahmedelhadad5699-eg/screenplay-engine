@@ -1,0 +1,123 @@
+{
+  "project": "اللي فاضل من المفتاح",
+  "style_lock": {
+    "id": "eg-real-35mm-3k2",
+    "key": "eg-real-35mm",
+    "palette": "amber, teal, dust-grey",
+    "lens": "35mm anamorphic",
+    "ratio": "2.39:1",
+    "block": "cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark"
+  },
+  "character_locks": [
+    {
+      "id": "C1",
+      "name": "مروان حجازي",
+      "tokens": "Marwan (broad shoulders, shaved head, grey galabeya with rolled sleeves, calloused palms)"
+    },
+    {
+      "id": "C2",
+      "name": "نبيل الفقي",
+      "tokens": "Nabil (broad shoulders, shaved head, grey galabeya with rolled sleeves, calloused palms)"
+    },
+    {
+      "id": "C3",
+      "name": "رجب الديب",
+      "tokens": "Ragab (strong oval face, dark hair tied back, olive-green cardigan, silver ring, steady eyes)"
+    },
+    {
+      "id": "C4",
+      "name": "هدى الطيب",
+      "tokens": "Hoda (strong oval face, dark hair tied back, olive-green cardigan, silver ring, steady eyes)"
+    },
+    {
+      "id": "C5",
+      "name": "صابرين الطيب",
+      "tokens": "Sabreen (wide brown eyes, long braid, faded floral dress, canvas tote, quiet presence)"
+    },
+    {
+      "id": "C6",
+      "name": "مروان سليمان",
+      "tokens": "Marwan (late thirties, curly dark hair, sand-coloured jacket, cracked knuckles, watchful gaze)"
+    },
+    {
+      "id": "C7",
+      "name": "سعاد حجازي",
+      "tokens": "Soad (late thirties, curly dark hair, sand-coloured jacket, cracked knuckles, watchful gaze)"
+    }
+  ],
+  "shots": [
+    {
+      "shot_id": "1.1",
+      "scene": 1,
+      "beat": "opening",
+      "type": "wide establishing",
+      "camera_move": "slow push in",
+      "duration_sec": 6,
+      "first_frame_prompt": "[1.1 | wide establishing | 6s] FIRST FRAME — the cemetery, empty frame, the place before anything happens. the cemetery, midday, hard Egyptian sun, deep shadow pockets, bounced light off white walls. 35mm anamorphic, amber, teal, dust-grey palette, 2.39:1.\nSTYLE: cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark\nCONTINUITY: characters Marwan (broad shoulders, shaved head, grey galabeya with rolled sleeves, calloused palms); Marwan (late thirties, curly dark hair, sand-coloured jacket, cracked knuckles, watchful gaze); wardrobe locked to character sheet; lighting and palette locked; style eg-real-35mm-3k2; follows shot none.",
+      "last_frame_prompt": "[1.1 | wide establishing | 6s] LAST FRAME — the cemetery, empty frame, a figure enters the frame edge, out of focus. the cemetery, midday, hard Egyptian sun, deep shadow pockets, bounced light off white walls. 35mm anamorphic, amber, teal, dust-grey palette, 2.39:1.\nSTYLE: cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark\nCONTINUITY: characters Marwan (broad shoulders, shaved head, grey galabeya with rolled sleeves, calloused palms); Marwan (late thirties, curly dark hair, sand-coloured jacket, cracked knuckles, watchful gaze); wardrobe locked to character sheet; lighting and palette locked; style eg-real-35mm-3k2; follows shot none.",
+      "video_prompt": "6s slow push in. Animate from FIRST FRAME to LAST FRAME: the place holds still, then a figure enters. Environment: صوت حديد المراكب وهو بيحتك بالرصيف. hard Egyptian sun, deep shadow pockets, bounced light off white walls. Use the two supplied frames as start and end keyframes; keep wardrobe, palette and lighting identical in both frames and continuous with the previous shot. STYLE: cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark",
+      "first_frame_image": null,
+      "last_frame_image": null,
+      "continuity": {
+        "scene": 1,
+        "location": "المقبرة",
+        "time": "day",
+        "characters": [
+          "C1",
+          "C6"
+        ],
+        "styleId": "eg-real-35mm-3k2",
+        "followsShot": null
+      }
+    },
+    {
+      "shot_id": "1.2",
+      "scene": 1,
+      "beat": "opening",
+      "type": "over-the-shoulder",
+      "camera_move": "subtle handheld drift",
+      "duration_sec": 4,
+      "first_frame_prompt": "[1.2 | over-the-shoulder | 4s] FIRST FRAME — Marwan facing Marwan, both in frame, mid-sentence, jaw tight, weight on the back foot. the cemetery, midday, hard Egyptian sun, deep shadow pockets, bounced light off white walls. 35mm anamorphic, amber, teal, dust-grey palette, 2.39:1.\nSTYLE: cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark\nCONTINUITY: characters Marwan (broad shoulders, shaved head, grey galabeya with rolled sleeves, calloused palms); Marwan (late thirties, curly dark hair, sand-coloured jacket, cracked knuckles, watchful gaze); wardrobe locked to character sheet; lighting and palette locked; style eg-real-35mm-3k2; follows shot 1.1.",
+      "last_frame_prompt": "[1.2 | over-the-shoulder | 4s] LAST FRAME — Marwan facing Marwan, both in frame, turns half away, shoulder dropping. the cemetery, midday, hard Egyptian sun, deep shadow pockets, bounced light off white walls. 35mm anamorphic, amber, teal, dust-grey palette, 2.39:1.\nSTYLE: cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark\nCONTINUITY: characters Marwan (broad shoulders, shaved head, grey galabeya with rolled sleeves, calloused palms); Marwan (late thirties, curly dark hair, sand-coloured jacket, cracked knuckles, watchful gaze); wardrobe locked to character sheet; lighting and palette locked; style eg-real-35mm-3k2; follows shot 1.1.",
+      "video_prompt": "4s subtle handheld drift. Animate from FIRST FRAME to LAST FRAME: Marwan moves from mid-sentence to turns half away, shoulder dropping. Environment: شمس بتغيب ورا الصواري. hard Egyptian sun, deep shadow pockets, bounced light off white walls. Use the two supplied frames as start and end keyframes; keep wardrobe, palette and lighting identical in both frames and continuous with the previous shot. STYLE: cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark",
+      "first_frame_image": null,
+      "last_frame_image": null,
+      "continuity": {
+        "scene": 1,
+        "location": "المقبرة",
+        "time": "day",
+        "characters": [
+          "C1",
+          "C6"
+        ],
+        "styleId": "eg-real-35mm-3k2",
+        "followsShot": "1.1"
+      }
+    },
+    {
+      "shot_id": "1.3",
+      "scene": 1,
+      "beat": "opening",
+      "type": "medium two-shot",
+      "camera_move": "static, subject motion only",
+      "duration_sec": 5,
+      "first_frame_prompt": "[1.3 | medium two-shot | 5s] FIRST FRAME — Marwan facing Marwan, both in frame, mid-sentence, jaw tight, weight on the back foot. the cemetery, midday, hard Egyptian sun, deep shadow pockets, bounced light off white walls. 35mm anamorphic, amber, teal, dust-grey palette, 2.39:1.\nSTYLE: cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark\nCONTINUITY: characters Marwan (broad shoulders, shaved head, grey galabeya with rolled sleeves, calloused palms); Marwan (late thirties, curly dark hair, sand-coloured jacket, cracked knuckles, watchful gaze); wardrobe locked to character sheet; lighting and palette locked; style eg-real-35mm-3k2; follows shot 1.2.",
+      "last_frame_prompt": "[1.3 | medium two-shot | 5s] LAST FRAME — Marwan facing Marwan, both in frame, eyes drop, breath held, hand closing. the cemetery, midday, hard Egyptian sun, deep shadow pockets, bounced light off white walls. 35mm anamorphic, amber, teal, dust-grey palette, 2.39:1.\nSTYLE: cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark\nCONTINUITY: characters Marwan (broad shoulders, shaved head, grey galabeya with rolled sleeves, calloused palms); Marwan (late thirties, curly dark hair, sand-coloured jacket, cracked knuckles, watchful gaze); wardrobe locked to character sheet; lighting and palette locked; style eg-real-35mm-3k2; follows shot 1.2.",
+      "video_prompt": "5s static, subject motion only. Animate from FIRST FRAME to LAST FRAME: Marwan moves from mid-sentence to eyes drop, breath held, hand closing. Environment: ملح ناشف على الشفايف. hard Egyptian sun, deep shadow pockets, bounced light off white walls. Use the two supplied frames as start and end keyframes; keep wardrobe, palette and lighting identical in both frames and continuous with the previous shot. STYLE: cinematic Egyptian realism, 35mm film grain, natural practical light, warm amber and deep teal palette, soft halation on highlights, shallow depth of field, handheld micro-movement, muted contrast, dust in the air, authentic Alexandria textures, no text, no watermark",
+      "first_frame_image": null,
+      "last_frame_image": null,
+      "continuity": {
+        "scene": 1,
+        "location": "المقبرة",
+        "time": "day",
+        "characters": [
+          "C1",
+          "C6"
+        ],
+        "styleId": "eg-real-35mm-3k2",
+        "followsShot": "1.2"
+      }
+    }
+  ],
+  "note": "مقتطف: أول 3 شوتات من السيناريو الكامل (396 إطار)"
+}

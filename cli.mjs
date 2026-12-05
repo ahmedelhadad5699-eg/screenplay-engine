@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// سطر الأوامر: node cli.mjs "فكرة الفيلم" --genre دراما --pages 110 --out out/demo
+import fs from 'node:fs';
+import path from 'node:path';
+import { run, stats } from './pipeline.js';
+import { toFountain, toMarkdown, toHTML, toSceneCards, toPromptsJSON, qcToMarkdown } from './export.js';
+import { slugify } from './core.js';
+
+function parseArgs(argv) {
+  const args = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next && !next.startsWith('--')) { args[key] = next; i++; }
+      else args[key] = true;
+    } else args._.push(a);
+  }
+  return args;
+}
+
+const args = parseArgs(process.argv.slice(2));
+const concept = args._.join(' ').trim();
+if (!concept) {
+  console.error('الاستخدام: node cli.mjs "فكرة الفيلم" [--genre دراما] [--pages 110] [--title الاسم] [--seed 42] [--out out/اسم]');
+  process.exit(2);
+}
+
+const opts = {
+  genre: args.genre,
+  pages: args.pages ? Number(args.pages) : undefined,
+  runtimeMin: args.runtime ? Number(args.runtime) : undefined,
+  title: args.title,
+  seed: args.seed ? Number(args.seed) : undefined,
+  hero: args.hero
+};
+
+const { project, qc } = run(concept, opts);
+const outDir = args.out ? path.resolve(args.out) : path.resolve('out', slugify(project.meta.title));
+fs.mkdirSync(outDir, { recursive: true });
+
+const base = slugify(project.meta.title);
+const files = {
+  [`${base}.fountain`]: toFountain(project),
+  [`${base}.md`]: toMarkdown(project, qc),
+  [`${base}.html`]: toHTML(project, qc),
+  [`${base}-scene-cards.md`]: toSceneCards(project),
+  [`${base}-prompts.json`]: toPromptsJSON(project),
+  [`${base}-qc.md`]: qcToMarkdown(qc, project.meta),
+  [`${base}.json`]: JSON.stringify(project, null, 2)
+};
+for (const [name, content] of Object.entries(files)) {
+  fs.writeFileSync(path.join(outDir, name), content, 'utf8');
+}
+
+const s = stats(project);
+console.log(`✅ ${project.meta.title}`);
+console.log(`   ${s.scenes} مشهد · ${s.shots} شوت · ${s.frames} إطار (أول/آخر) · ${s.lines} سطر حوار · ~${s.words} كلمة`);
+console.log(`   فحص الجودة: ${qc.score}/100 — ${qc.verdict}`);
+if (qc.blockers.length) console.log(`   ملاحظات: ${qc.blockers.join(' | ')}`);
+console.log(`   الملفات في: ${outDir}`);
+process.exit(qc.score >= 75 ? 0 : 1);
