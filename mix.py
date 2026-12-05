@@ -165,15 +165,15 @@ def make_bed(kind, dur, work, cues=None):
     return out
 
 
-def master(src, dst, lufs_target=-16.0, tp=-2.0):
+def master(src, dst, lufs_target=-16.0, tp=-2.0, lra=11.0):
     """ماستر باس-تين loudnorm (قياس ← تطبيق خطي) على -16 LUFS، ذروة -1.5 dBTP، بعدين أوبوس."""
     out = run([FF, "-hide_banner", "-i", src, "-af",
-               f"loudnorm=I={lufs_target}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"])
+               f"loudnorm=I={lufs_target}:TP={tp}:LRA={lra}:print_format=json", "-f", "null", "-"])
     js = out[out.rindex("{"):out.rindex("}") + 1]
     m = json.loads(js)
     tmp = dst + ".m.wav"
     run([FF, "-y", "-i", src, "-af",
-         (f"loudnorm=I={lufs_target}:TP={tp}:LRA=11:linear=true"
+         (f"loudnorm=I={lufs_target}:TP={tp}:LRA={lra}:linear=true"
           f":measured_I={m['input_i']}:measured_TP={m['input_tp']}"
           f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
           f":offset={m['target_offset']}"),
@@ -190,6 +190,8 @@ def main():
     ap.add_argument("--out-mix", required=True)
     ap.add_argument("--bed", default=None, help="نوع البد الأرضي (افتراضي من الخطة)")
     ap.add_argument("--lufs", type=float, default=-16.0)
+    ap.add_argument("--tp", type=float, default=-2.0, help="ذروة الماستر dBTP")
+    ap.add_argument("--lra", type=float, default=11.0, help="مدى الدايناميك في الماستر")
     a = ap.parse_args()
 
     plan = json.load(open(a.plan, encoding="utf-8"))
@@ -200,7 +202,7 @@ def main():
     print(f"حوار: {speech:.1f} ثانية خام بعد القص")
 
     # 1) صوت بس
-    master(dialogue, a.out_voice, a.lufs)
+    master(dialogue, a.out_voice, a.lufs, a.tp, a.lra)
     vi, vt = lufs(a.out_voice)
     print(f"صوت بس: {a.out_voice} · {vi} LUFS · peak {vt} dBFS · {duration(a.out_voice):.1f}s")
 
@@ -224,7 +226,7 @@ def main():
              "-ac", "1", "-ar", "48000", mixed])
     else:
         mixed = dialogue
-    master(mixed, a.out_mix, a.lufs)
+    master(mixed, a.out_mix, a.lufs, a.tp, a.lra)
     mi, mt = lufs(a.out_mix)
     print(f"ميكس كامل: {a.out_mix} · {mi} LUFS · peak {mt} dBFS · {duration(a.out_mix):.1f}s · bed={bed_kind}")
 
