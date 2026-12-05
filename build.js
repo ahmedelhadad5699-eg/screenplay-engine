@@ -3,12 +3,20 @@ import { makeRng, fill, hashStr } from './core.js';
 import { GENRES, genreOf, STYLE_PRESETS, BEATS, ARCHETYPES, NAMES_M, NAMES_F, SURNAMES, VOICE_PROFILES, VOICE_CAST, GEMINI_VOICES, promptName } from './kb.js';
 
 // صوت ثابت لكل شخصية: نفس الشخصية تاخد نفس صوت Gemini كل مرة (مفيش انزلاق)،
-// والأنثى تاخد من قائمة الأصوات الأنثوية فقط.
-function pickGeminiVoice(roleId, female, i) {
+// ومفيش صوتين لشخصيتين مختلفتين، والأنثى تاخد من قائمة الأصوات الأنثوية فقط.
+function pickGeminiVoice(roleId, female, idx, used) {
   const pool = female ? GEMINI_VOICES.female : GEMINI_VOICES.male;
-  const key = String(roleId) + '|' + String(i ?? 0);
+  const key = String(roleId) + '|' + String(idx ?? 0);
   let h = 0;
   for (let k = 0; k < key.length; k++) h = (h * 31 + key.charCodeAt(k)) >>> 0;
+  const taken = used && used[female ? 'female' : 'male'];
+  for (let step = 0; step < pool.length; step++) {
+    const v = pool[(h + step) % pool.length];
+    if (!taken || !taken.has(v)) {
+      if (taken) taken.add(v);
+      return v;
+    }
+  }
   return pool[h % pool.length];
 }
 
@@ -141,6 +149,7 @@ function buildLogline(cast, world, concept) {
 function buildCast(rng, G, heroName, opts) {
   const roles = ['protagonist', 'antagonist', 'ally', 'mentor', 'love', 'mirror', 'double'];
   const used = new Set();
+  const usedVoices = { male: new Set(), female: new Set() };
   return roles.map((roleId, idx) => {
     const arch = ARCHETYPES.find((a) => a.id === roleId);
     const female = idx === 0 ? false : (roleId === 'love' || (rng.chance(0.35) && roleId !== 'antagonist'));
@@ -154,8 +163,8 @@ function buildCast(rng, G, heroName, opts) {
     const look = female ? rng.pick(LOOKS_F) : rng.pick(LOOKS_M);
     const vprof = VOICE_CAST[roleId] || VOICE_CAST.protagonist;
     const voiceCast = {
-      engine: 'edge',
-      voice: pickGeminiVoice(roleId, female, i),
+      engine: 'gemini',
+      voice: pickGeminiVoice(roleId, female, idx, usedVoices),
       gender: female ? 'female' : 'male',
       rate: vprof.rate,
       pitch: vprof.pitch,
