@@ -1,5 +1,5 @@
 // توليد المشاهد: بطاقات درامية + حوار + شوتات (فريم أول وفريم أخير + برومبت فيديو).
-import { makeRng, fill, hashStr, joinAr } from './core.js';
+import { makeRng, fill, hashStr, joinAr, sheetToEnglish } from './core.js';
 import { CONFLICTS, DIALOGUE, EXTRA_DIALOGUE, MONOLOGUE, ACTION_TPL, EXTRA_ACTION, EXTRA_ACTION_2, ACTION_TAILS, GENERIC_DIALOGUE, PROVERBS, promptName, WORK_SYSTEMS, WORK_LINES, DEPEND_LINES, CLASH_LINES } from './kb.js';
 
 const LOCATION_EN = {
@@ -304,10 +304,12 @@ function buildShots(scene, ctx) {
   const locationEn = LOCATION_EN[scene.slug.location] || scene.slug.location;
   const timeEn = TIME_EN[scene.slug.time] || 'day';
   const light = LIGHT_EN[scene.slug.time] || LIGHT_EN.day;
-  const chars = sceneCast.map((c) => `${promptName(c.name)} (${c.look})`).join('; ');
   const charIds = sceneCast.map((c) => promptName(c.name)).join(', ');
   const sheetFor = (c) => sheets.find((sh) => c.name.includes(sh.name) || sh.name.includes(c.name.split(' ')[0]));
   const sheetLine = sceneCast.map((c) => { const sh = sheetFor(c); return sh ? `${sh.name}: ${sh.tokens.join(', ')}` : null; }).filter(Boolean).join(' | ');
+  const sheetDesc = sceneCast.filter((c) => sheetFor(c)).map((c) => ({ id: c.id, name: c.name, en: sheetToEnglish(sheetFor(c).tokens) }));
+  const charDesc = (c) => { const sh = sheetFor(c); return sh ? `${promptName(c.name)} (sheet: ${sheetToEnglish(sh.tokens)})` : `${promptName(c.name)} (${c.look})`; };
+  const chars = sceneCast.map(charDesc).join('; ');
 
   const nShots = rng.weighted([[3, 3], [4, 5], [5, 2]]);
   const pool = rng.shuffle(SHOT_TYPES.slice(1));
@@ -361,6 +363,7 @@ function buildShots(scene, ctx) {
         characters: sceneCast.map((c) => c.id),
         styleId: styleLock.id,
         sheetTokens: sceneCast.filter((c) => sheetFor(c)).map((c) => sheetFor(c).tokens).flat(),
+        sheetDesc,
         followsShot: i === 0 ? (prev ? `${prev.n}.${prev.shots.length}` : null) : `${scene.n}.${i}`
       }
     });

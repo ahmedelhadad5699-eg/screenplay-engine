@@ -1,5 +1,5 @@
 // فحص الجودة: هيكل، وظيفة المشهد، استمرارية، إطارات، أصوات، صيغة. كل الفحوص حقيقية على البيانات.
-import { wc } from './core.js';
+import { wc, sheetToEnglish } from './core.js';
 
 export function runQC(project) {
   const gates = [];
@@ -117,7 +117,10 @@ export function runQC(project) {
             const low = t.toLowerCase();
             return !sh.firstFrame.prompt.toLowerCase().includes(low) || !sh.lastFrame.prompt.toLowerCase().includes(low);
           });
+          const needs = `sheet: ${sheetToEnglish(sheet.tokens)})`;
+          const notBuilt = !sh.firstFrame.prompt.includes(needs) || !sh.lastFrame.prompt.includes(needs);
           if (missing.length) findings.push(`شوت ${sh.id} · ${sheet.name}: ناقص ${missing.join('، ')}`);
+          else if (notBuilt) findings.push(`شوت ${sh.id} · ${sheet.name}: سطر الاستمرارية مش مبني على الشيت (فيه وصف هدوم مخترع)`);
           else ok++;
         }
       }

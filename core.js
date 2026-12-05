@@ -107,3 +107,49 @@ export function normalizeSheets(input) {
     tokens: (Array.isArray(s.tokens) ? s.tokens : String(s.tokens || s.sheet || '').split(/[,،;؛]+/)).map((x) => String(x).trim()).filter(Boolean)
   })).filter((s) => s.name && s.tokens.length);
 }
+
+const SHEET_NOUN = {
+  'قميص': 'shirt', 'جاكيت': 'jacket', 'معطف': 'coat', 'فستان': 'dress', 'بنطلون': 'trousers',
+  'جلباب': 'galabeya', 'عباءة': 'cloak', 'عمامة': 'turban', 'قبعة': 'hat', 'وشاح': 'scarf',
+  'حزام': 'belt', 'حذاء': 'shoes', 'نظارة': 'glasses', 'ساعة': 'watch', 'خاتم': 'ring',
+  'قلادة': 'necklace', 'ميدالية': 'medallion', 'شارة': 'badge', 'حقيبة': 'bag', 'عصا': 'cane',
+  'سكين': 'knife', 'سيف': 'sword', 'بندقية': 'rifle', 'مسدس': 'pistol', 'شعر': 'hair',
+  'عيون': 'eyes', 'لحية': 'beard', 'وجه': 'face', 'يد': 'hand', 'وشم': 'tattoo', 'حلاقة': 'haircut'
+};
+const SHEET_ADJ = {
+  'قطني': 'cotton', 'صوف': 'wool', 'جلد': 'leather', 'حرير': 'silk', 'كتان': 'linen',
+  'مطواة': 'folding', 'طويل': 'long', 'قصير': 'short', 'عريض': 'broad', 'نحيف': 'thin',
+  'أبيض': 'white', 'أسود': 'black', 'أحمر': 'red', 'أزرق': 'blue', 'كحلي': 'navy blue',
+  'أخضر': 'green', 'أصفر': 'yellow', 'رمادي': 'grey', 'بيج': 'beige', 'ذهبي': 'gold',
+  'فضي': 'silver', 'نحاسي': 'brass', 'نحاسية': 'brass', 'بني': 'brown', 'بني غامق': 'dark brown',
+  'مخطط': 'striped', 'مبلل': 'wet', 'مهترئ': 'worn', 'قديم': 'old', 'جديد': 'new', 'واسع': 'loose'
+};
+const SHEET_OTHER = {
+  'الأمانة': 'honesty', 'الصياد': 'fisherman', 'الشرطة': 'police', 'العائلة': 'family',
+  'الحكيم': 'the sage', 'الميناء': 'the harbour', 'البحر': 'the sea', 'المفتاح': 'key'
+};
+
+function sheetToken(tok) {
+  const words = String(tok).replace(/[\u064B-\u0652]/g, '').split(/\s+/).filter(Boolean);
+  const nouns = [], adjs = [], others = [];
+  for (const w of words) {
+    const bare = w.replace(/^ال/, '');
+    if (SHEET_NOUN[w] || SHEET_NOUN[bare]) nouns.push(SHEET_NOUN[w] || SHEET_NOUN[bare]);
+    else if (SHEET_ADJ[w] || SHEET_ADJ[bare]) adjs.push(SHEET_ADJ[w] || SHEET_ADJ[bare]);
+    else if (SHEET_OTHER[w]) others.push(SHEET_OTHER[w]);
+    else if (/^[A-Za-z]/.test(w)) nouns.push(w);
+    else others.push(w);
+  }
+  const COLOUR = new Set(['white', 'black', 'red', 'blue', 'navy blue', 'green', 'yellow', 'grey', 'beige', 'gold', 'silver', 'brass', 'brown', 'dark brown']);
+  const colourAdjs = adjs.filter((a) => COLOUR.has(a));
+  const otherAdjs = adjs.filter((a) => !COLOUR.has(a));
+  const head = nouns.length > 1 ? [nouns[nouns.length - 1], ...nouns.slice(0, -1)] : nouns;
+  const words2 = head.length === 1 && others.length
+    ? [...colourAdjs, ...otherAdjs, ...others, ...head]
+    : [...colourAdjs, ...otherAdjs, ...head, ...others];
+  return words2.join(' ').trim();
+}
+
+export function sheetToEnglish(tokens) {
+  return (tokens || []).map(sheetToken).filter(Boolean).join(', ');
+}
