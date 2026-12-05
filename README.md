@@ -115,3 +115,16 @@ node voice_script.mjs --script scene.txt --key-file /path/key --out out/scene.og
 ```
 
 المخرج `.ogg` أوبوس، مونو، 48 كيلوهرتز — جاهز كرسالة صوتية.
+
+## الصوت السينمائي: إخراج سطر بسطر + ميكس
+
+`render_scene.mjs` بياخد خطة مشهد (كل سطر: المتكلم، النص، النبرة، الصوت) وبيولّد wav لكل سطر من Gemini TTS بتعليمة تمثيل خاصة بالسطر، وبعدها بينادي `mix.py`.
+
+`mix.py` بيعمل: قص السكوت من أول وآخر كل سطر ← EQ/سرعة حسب النبرة ← توحيد مستوى السطر ← فواصل طبيعية بين السطور ← ماستر باس-تين على -16 LUFS وذروة -1 dBTP ← بد أرضي (هوا + درون + أجراس بعيدة) بيتخفت تحت الكلام بـ side-chain ← ملفين: صوت بس، وميكس كامل، `.ogg` أوبوس مونو 48 كيلوهرتز.
+
+```bash
+node render_scene.mjs --plan scene.json --key-file /path/key \
+  --out-dir /tmp/lines --out-voice out/scene-voice.ogg --out-mix out/scene-mix.ogg
+```
+
+`standin_voice.py` بيولّد نفس السطور بصوت مؤقت (edge-tts) عشان سلسلة الميكس تتجرب لو مفيش مفتاح — **مش** صوت المحرك النهائي.
