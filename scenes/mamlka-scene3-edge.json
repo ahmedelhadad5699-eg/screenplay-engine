@@ -1,0 +1,93 @@
+{
+  "bed": "crystal-dawn",
+  "scene": 3,
+  "title": "الرسالة",
+  "engine": "edge-tts (Bedayat El-Tarikh) — Shakir for the men, Salma for نور",
+  "base": { "rate": 0, "pitch": 0, "volume": 0 },
+  "lines": [
+    {
+      "file": "01.wav",
+      "speaker": "الراوي",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "narration",
+      "pause_after": 0.7,
+      "text": "في قاعة الميزان، فتحوا الرسالة. الورق كان متبلل بمية النهر، والختم لسا عليه طين.",
+      "parts": [
+        { "text": "في قاعة الميزان، فتحوا الرسالة.", "rate": -2, "pitch": -2, "gap": 0.2 },
+        { "text": "الورق كان متبلل بمية النهر، والختم لسا عليه طين.", "rate": -6, "pitch": -3 }
+      ]
+    },
+    {
+      "file": "02.wav",
+      "speaker": "الحاج سليم",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "warning",
+      "pause_after": 0.6,
+      "text": "الختم ده ختم ديوان المية. يعني اللي كتبها كان جوه، مش بره.",
+      "parts": [
+        { "text": "الختم ده ختم ديوان المية.", "rate": -5, "pitch": -4, "gap": 0.3 },
+        { "text": "يعني اللي كتبها كان جوه، مش بره.", "rate": -10, "pitch": -5 }
+      ]
+    },
+    {
+      "file": "03.wav",
+      "speaker": "نور",
+      "voice": "ar-EG-SalmaNeural",
+      "tone": "warning",
+      "pause_after": 0.55,
+      "text": "والاسم مكتوب. الوزير قاسم بنفسه، وبإيده حوّل الأنبوب.",
+      "parts": [
+        { "text": "والاسم مكتوب.", "rate": -4, "pitch": -2, "gap": 0.28 },
+        { "text": "الوزير قاسم بنفسه، وبإيده حوّل الأنبوب.", "rate": -9, "pitch": -3, "volume": -3 }
+      ]
+    },
+    {
+      "file": "04.wav",
+      "speaker": "وليد",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "defiance",
+      "pause_after": 0.3,
+      "text": "يبقى نطلع بيها للشارع. المدينة كلها هتصدّقنا.",
+      "parts": [
+        { "text": "يبقى نطلع بيها للشارع.", "rate": 3, "pitch": 2, "gap": 0.15 },
+        { "text": "المدينة كلها هتصدّقنا.", "rate": 6, "pitch": 3 }
+      ]
+    },
+    {
+      "file": "05.wav",
+      "speaker": "الحاج سليم",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "grief",
+      "pause_after": 0.7,
+      "text": "ولو طلعت النهاردة، الحراس هيقفلوا الميزان بكرة. والمدينة هتشرب من إيده وهي ساكتة.",
+      "parts": [
+        { "text": "ولو طلعت النهاردة، الحراس هيقفلوا الميزان بكرة.", "rate": -5, "pitch": -3, "volume": -2, "gap": 0.26 },
+        { "text": "والمدينة هتشرب من إيده وهي ساكتة.", "rate": -10, "pitch": -4, "volume": -6 }
+      ]
+    },
+    {
+      "file": "06.wav",
+      "speaker": "نور",
+      "voice": "ar-EG-SalmaNeural",
+      "tone": "warning",
+      "pause_after": 0.75,
+      "text": "أنا مش هسكت. بس مش هموت زي أبويا عشان ورقة.",
+      "parts": [
+        { "text": "أنا مش هسكت.", "rate": -4, "pitch": -2, "gap": 0.24 },
+        { "text": "بس مش هموت زي أبويا عشان ورقة.", "rate": -10, "pitch": -4, "volume": -4 }
+      ]
+    },
+    {
+      "file": "07.wav",
+      "speaker": "الراوي",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "narration",
+      "pause_after": 0.0,
+      "text": "وقبل ما الشمس تغيب، الميزان اتقفل. والطابور وقف. وأول بيت خد مية، خدها من إيد الوزير.",
+      "parts": [
+        { "text": "وقبل ما الشمس تغيب، الميزان اتقفل. والطابور وقف.", "rate": -3, "pitch": -2, "gap": 0.2 },
+        { "text": "وأول بيت خد مية، خدها من إيد الوزير.", "rate": -9, "pitch": -4 }
+      ]
+    }
+  ]
+}
