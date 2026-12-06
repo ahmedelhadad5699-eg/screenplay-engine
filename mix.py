@@ -208,12 +208,16 @@ def main():
 
     # 2) البد + الدك
     cues = {}
-    mi = next((ln["file"] for ln in plan["lines"] if (ln.get("tone") or "").lower() in ("warning", "warning_tone")), None)
-    mo = next((ln["file"] for ln in plan["lines"] if (ln.get("tone") or "").lower() == "defiance"), None)
-    if mi in starts:
-        cues["motif_in"] = starts[mi]
-    if mo in starts:
-        cues["motif_out"] = starts[mo]
+    lines = plan["lines"]
+    idx_in = next((i for i, ln in enumerate(lines)
+                   if (ln.get("tone") or "").lower() in ("warning", "warning_tone")), None)
+    if idx_in is not None and lines[idx_in]["file"] in starts:
+        cues["motif_in"] = starts[lines[idx_in]["file"]]
+        # الموتيف بيسكت عند أول تحدٍّ *بعد* التحذير، مش أي تحدٍّ قبله
+        idx_out = next((i for i, ln in enumerate(lines)
+                        if i > idx_in and (ln.get("tone") or "").lower() == "defiance"), None)
+        if idx_out is not None and lines[idx_out]["file"] in starts:
+            cues["motif_out"] = starts[lines[idx_out]["file"]]
     bed = make_bed(bed_kind, duration(dialogue), work, cues)
     print("موتيف:", cues)
     mixed = os.path.join(work, "mixed.wav")

@@ -1,0 +1,93 @@
+{
+  "bed": "crystal-dawn",
+  "scene": 5,
+  "title": "الأنبوب",
+  "engine": "edge-tts (Bedayat El-Tarikh) — Shakir for the men, Salma for نور",
+  "base": { "rate": 0, "pitch": 0, "volume": 0 },
+  "lines": [
+    {
+      "file": "01.wav",
+      "speaker": "الراوي",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "narration",
+      "pause_after": 0.7,
+      "text": "الأنبوب كان كريستال صافي، والمية جواه بتنوّر في الضلمة زي عرق فضة.",
+      "parts": [
+        { "text": "الأنبوب كان كريستال صافي،", "rate": -2, "pitch": -2, "gap": 0.22 },
+        { "text": "والمية جواه بتنوّر في الضلمة زي عرق فضة.", "rate": -6, "pitch": -3 }
+      ]
+    },
+    {
+      "file": "02.wav",
+      "speaker": "وليد",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "defiance",
+      "pause_after": 0.3,
+      "text": "المحبس ده بيلف بإيد. نلفه ونخلص قبل الفجر.",
+      "parts": [
+        { "text": "المحبس ده بيلف بإيد.", "rate": 3, "pitch": 2, "gap": 0.15 },
+        { "text": "نلفه ونخلص قبل الفجر.", "rate": 6, "pitch": 3 }
+      ]
+    },
+    {
+      "file": "03.wav",
+      "speaker": "نور",
+      "voice": "ar-EG-SalmaNeural",
+      "tone": "warning",
+      "pause_after": 0.55,
+      "text": "المحبس مقفول بمفتاح الديوان. لو كسرناه، الأنبوب هيتشرخ، والشرخ مش بيرجع.",
+      "parts": [
+        { "text": "المحبس مقفول بمفتاح الديوان.", "rate": -4, "pitch": -2, "gap": 0.26 },
+        { "text": "لو كسرناه، الأنبوب هيتشرخ، والشرخ مش بيرجع.", "rate": -9, "pitch": -3, "volume": -3 }
+      ]
+    },
+    {
+      "file": "04.wav",
+      "speaker": "الحاج سليم",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "grief",
+      "pause_after": 0.65,
+      "text": "أنا شفت شرخ زي ده مرة. البلد السفلى غرقت في ليلة، ومحدش كتب حاجة في السجل.",
+      "parts": [
+        { "text": "أنا شفت شرخ زي ده مرة.", "rate": -5, "pitch": -3, "volume": -2, "gap": 0.3 },
+        { "text": "البلد السفلى غرقت في ليلة، ومحدش كتب حاجة في السجل.", "rate": -10, "pitch": -4, "volume": -5 }
+      ]
+    },
+    {
+      "file": "05.wav",
+      "speaker": "وليد",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "defiance",
+      "pause_after": 0.35,
+      "text": "يبقى نسيب المية تروح لفيلا الوزير، ونسكت؟",
+      "parts": [
+        { "text": "يبقى نسيب المية تروح لفيلا الوزير،", "rate": 3, "pitch": 2, "gap": 0.18 },
+        { "text": "ونسكت؟", "rate": 5, "pitch": 3 }
+      ]
+    },
+    {
+      "file": "06.wav",
+      "speaker": "نور",
+      "voice": "ar-EG-SalmaNeural",
+      "tone": "warning",
+      "pause_after": 0.6,
+      "text": "لا. نلف المحبس نص لفة، ونكتب الرقم في السجل التاني. اللي مش بتاعهم.",
+      "parts": [
+        { "text": "لا. نلف المحبس نص لفة،", "rate": -4, "pitch": -2, "gap": 0.26 },
+        { "text": "ونكتب الرقم في السجل التاني. اللي مش بتاعهم.", "rate": -9, "pitch": -3 }
+      ]
+    },
+    {
+      "file": "07.wav",
+      "speaker": "الراوي",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "narration",
+      "pause_after": 0.0,
+      "text": "وفي الفجر، المية رجعت لستين بيت. والوزير صحى على فيلا من غير مية، وعلى سجل فيه رقم مش رقمه.",
+      "parts": [
+        { "text": "وفي الفجر، المية رجعت لستين بيت.", "rate": -3, "pitch": -2, "gap": 0.2 },
+        { "text": "والوزير صحى على فيلا من غير مية، وعلى سجل فيه رقم مش رقمه.", "rate": -9, "pitch": -4 }
+      ]
+    }
+  ]
+}

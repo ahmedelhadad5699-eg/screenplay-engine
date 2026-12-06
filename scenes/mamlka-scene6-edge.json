@@ -1,0 +1,93 @@
+{
+  "bed": "crystal-dawn",
+  "scene": 6,
+  "title": "الحساب",
+  "engine": "edge-tts (Bedayat El-Tarikh) — Shakir for the men, Salma for نور",
+  "base": { "rate": 0, "pitch": 0, "volume": 0 },
+  "lines": [
+    {
+      "file": "01.wav",
+      "speaker": "الراوي",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "narration",
+      "pause_after": 0.7,
+      "text": "قبل الضهر، الحراس كانوا في كل حتة. والوزير طلع على الميزان بنفسه، لأول مرة.",
+      "parts": [
+        { "text": "قبل الضهر، الحراس كانوا في كل حتة.", "rate": -2, "pitch": -2, "gap": 0.22 },
+        { "text": "والوزير طلع على الميزان بنفسه، لأول مرة.", "rate": -6, "pitch": -3 }
+      ]
+    },
+    {
+      "file": "02.wav",
+      "speaker": "الحاج سليم",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "warning",
+      "pause_after": 0.55,
+      "text": "أنا اللي فتحت المحبس. اكتبوا اسمي في السجل.",
+      "parts": [
+        { "text": "أنا اللي فتحت المحبس.", "rate": -5, "pitch": -4, "gap": 0.3 },
+        { "text": "اكتبوا اسمي في السجل.", "rate": -9, "pitch": -4 }
+      ]
+    },
+    {
+      "file": "03.wav",
+      "speaker": "نور",
+      "voice": "ar-EG-SalmaNeural",
+      "tone": "grief",
+      "pause_after": 0.6,
+      "text": "لأ يا حاج. أنا اللي معايا الورقة، وأنا اللي كتبت الرقم.",
+      "parts": [
+        { "text": "لأ يا حاج.", "rate": -5, "pitch": -2, "volume": -2, "gap": 0.26 },
+        { "text": "أنا اللي معايا الورقة، وأنا اللي كتبت الرقم.", "rate": -9, "pitch": -3, "volume": -5 }
+      ]
+    },
+    {
+      "file": "04.wav",
+      "speaker": "وليد",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "defiance",
+      "pause_after": 0.35,
+      "text": "خدوني أنا. أنا اللي لفيت المحبس، ومش هخاف من سجل.",
+      "parts": [
+        { "text": "خدوني أنا.", "rate": 3, "pitch": 2, "gap": 0.15 },
+        { "text": "أنا اللي لفيت المحبس، ومش هخاف من سجل.", "rate": 6, "pitch": 3 }
+      ]
+    },
+    {
+      "file": "05.wav",
+      "speaker": "الحاج سليم",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "warning",
+      "pause_after": 0.7,
+      "text": "اسمعوا. لو واحد فيكم اتاخد، الباقي يكمل. الورقة أهم مننا كلنا.",
+      "parts": [
+        { "text": "اسمعوا. لو واحد فيكم اتاخد، الباقي يكمل.", "rate": -5, "pitch": -4, "gap": 0.3 },
+        { "text": "الورقة أهم مننا كلنا.", "rate": -11, "pitch": -5 }
+      ]
+    },
+    {
+      "file": "06.wav",
+      "speaker": "نور",
+      "voice": "ar-EG-SalmaNeural",
+      "tone": "grief",
+      "pause_after": 0.75,
+      "text": "وأبويا قال نفس الكلام، قبل ما يموت على البوابة دي.",
+      "parts": [
+        { "text": "وأبويا قال نفس الكلام،", "rate": -5, "pitch": -2, "volume": -2, "gap": 0.3 },
+        { "text": "قبل ما يموت على البوابة دي.", "rate": -11, "pitch": -4, "volume": -7 }
+      ]
+    },
+    {
+      "file": "07.wav",
+      "speaker": "الراوي",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "narration",
+      "pause_after": 0.0,
+      "text": "وخدوا الحاج سليم. وقبل ما الشمس تغيب، سجل النهر اتكتب فيه اسم واحد، والباقي فضل مفتوح.",
+      "parts": [
+        { "text": "وخدوا الحاج سليم.", "rate": -3, "pitch": -2, "gap": 0.25 },
+        { "text": "وقبل ما الشمس تغيب، سجل النهر اتكتب فيه اسم واحد، والباقي فضل مفتوح.", "rate": -9, "pitch": -4 }
+      ]
+    }
+  ]
+}

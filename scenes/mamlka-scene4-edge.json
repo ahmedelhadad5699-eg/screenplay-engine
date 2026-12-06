@@ -1,0 +1,81 @@
+{
+  "bed": "crystal-dawn",
+  "scene": 4,
+  "title": "الطابور",
+  "engine": "edge-tts (Bedayat El-Tarikh) — Shakir for the men, Salma for نور",
+  "base": { "rate": 0, "pitch": 0, "volume": 0 },
+  "lines": [
+    {
+      "file": "01.wav",
+      "speaker": "الراوي",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "narration",
+      "pause_after": 0.7,
+      "text": "الفجر التاني، الطابور كان أطول. والحراس واقفين على الميزان، وفي إيد كل واحد منهم سجل جديد.",
+      "parts": [
+        { "text": "الفجر التاني، الطابور كان أطول.", "rate": -2, "pitch": -2, "gap": 0.2 },
+        { "text": "والحراس واقفين على الميزان، وفي إيد كل واحد منهم سجل جديد.", "rate": -6, "pitch": -3 }
+      ]
+    },
+    {
+      "file": "02.wav",
+      "speaker": "نور",
+      "voice": "ar-EG-SalmaNeural",
+      "tone": "warning",
+      "pause_after": 0.6,
+      "text": "الصفحة اللي فيها سطر بيت الوزير اتشالت من السجل. الورق اتقطع، مش اتحرق.",
+      "parts": [
+        { "text": "الصفحة اللي فيها سطر بيت الوزير اتشالت من السجل.", "rate": -4, "pitch": -2, "gap": 0.26 },
+        { "text": "الورق اتقطع، مش اتحرق.", "rate": -9, "pitch": -3, "volume": -3 }
+      ]
+    },
+    {
+      "file": "03.wav",
+      "speaker": "الحاج سليم",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "grief",
+      "pause_after": 0.65,
+      "text": "يعني بكرة مفيش رقم. ولما مفيش رقم، محدش يقدر يقول ناقص.",
+      "parts": [
+        { "text": "يعني بكرة مفيش رقم.", "rate": -5, "pitch": -3, "volume": -2, "gap": 0.3 },
+        { "text": "ولما مفيش رقم، محدش يقدر يقول ناقص.", "rate": -10, "pitch": -4, "volume": -5 }
+      ]
+    },
+    {
+      "file": "04.wav",
+      "speaker": "وليد",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "defiance",
+      "pause_after": 0.3,
+      "text": "الأنبوب لسا تحت برج الحدادين. نروح بالليل ونقفله بإيدنا.",
+      "parts": [
+        { "text": "الأنبوب لسا تحت برج الحدادين.", "rate": 3, "pitch": 2, "gap": 0.15 },
+        { "text": "نروح بالليل ونقفله بإيدنا.", "rate": 6, "pitch": 3 }
+      ]
+    },
+    {
+      "file": "05.wav",
+      "speaker": "الحاج سليم",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "warning",
+      "pause_after": 0.7,
+      "text": "ولو قفلتوه غلط، المية هترجع في وش البلد السفلى وتغرقها. المية مش بتفرق بين حد وحد.",
+      "parts": [
+        { "text": "ولو قفلتوه غلط، المية هترجع في وش البلد السفلى وتغرقها.", "rate": -5, "pitch": -4, "gap": 0.28 },
+        { "text": "المية مش بتفرق بين حد وحد.", "rate": -10, "pitch": -5 }
+      ]
+    },
+    {
+      "file": "06.wav",
+      "speaker": "الراوي",
+      "voice": "ar-EG-ShakirNeural",
+      "tone": "narration",
+      "pause_after": 0.0,
+      "text": "وفي نص الليل، اتنين طلعوا على برج الحدادين. ومعاهم ورقة مبتلة، وختم طين، ورقم مكتوب بإيد واحدة.",
+      "parts": [
+        { "text": "وفي نص الليل، اتنين طلعوا على برج الحدادين.", "rate": -3, "pitch": -2, "gap": 0.2 },
+        { "text": "ومعاهم ورقة مبتلة، وختم طين، ورقم مكتوب بإيد واحدة.", "rate": -9, "pitch": -4 }
+      ]
+    }
+  ]
+}
